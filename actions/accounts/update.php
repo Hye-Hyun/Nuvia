@@ -75,7 +75,7 @@
         $pdo -> beginTransaction();
 
         $statement = $pdo->prepare(
-            'SELECT username, hash_password
+            'SELECT username, password_hash
             from users
             where ID = :id
             FOR UPDATE'
@@ -93,7 +93,7 @@
             exit;
         }
 
-        if(!password_verify($currentPassword, $user['hash_password'])){
+        if(!password_verify($currentPassword, $user['password_hash'])){
             $pdo -> rollBack();
             accountUpdateError('현재 비밀번호가 일치하지 않습니다.');
         }

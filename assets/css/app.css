@@ -315,9 +315,10 @@ button:disabled { cursor: default; opacity: .55; }
 .farm-summary dt { color: var(--muted); font-size: .875rem; }
 .farm-summary dd { margin: .5rem 0 0; color: var(--accent); font-size: 1.5rem; font-weight: 650; }
 .environment-trend { margin-top: 1.5rem; }
-.trend-heading, .trend-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.trend-heading, .trend-toolbar, .trend-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .trend-heading { justify-content: space-between; margin-bottom: 1rem; }
-.trend-heading h2 { margin-bottom: 0; }
+.trend-title h2 { margin-bottom: .25rem; }
+.trend-toolbar { gap: .5rem 1rem; }
 .trend-controls select { width: auto; max-width: min(100%, 14rem); }
 .trend-zone-select { position: relative; min-width: 0; max-width: 100%; }
 .trend-zone-select select { display: block; appearance: none; padding-inline: .75rem 2.75rem; }
@@ -346,9 +347,16 @@ button:disabled { cursor: default; opacity: .55; }
 .trend-data th, .trend-data td { padding: .45rem .25rem; border-bottom: 1px solid var(--line); }
 
 @media (max-width: 700px) {
+    .dashboard-page .app-sidebar { padding-top: 2.5rem; }
     .farm-summary { display: block; padding: .5rem 1rem; border-radius: .75rem; background: var(--surface); box-shadow: var(--card-shadow); }
-    .farm-summary .panel { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: .75rem; padding: .85rem 0; border-radius: 0; box-shadow: none; }
+    .farm-summary .panel { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .65rem 0; border-radius: 0; box-shadow: none; }
     .farm-summary .panel + .panel { border-top: 1px solid var(--line); }
     .farm-summary dd { margin: 0; font-size: 1rem; }
+    .farm-summary .farm-summary-pending { color: var(--muted); font-size: .8125rem; font-weight: 400; }
+    .environment-trend { padding: 1rem; }
+    .trend-heading { display: grid; gap: .75rem; }
+    .trend-toolbar { gap: .5rem; }
+    .trend-controls select { max-width: min(100%, 10rem); }
+    .trend-controls button { padding-inline: .65rem; }
     .trend-chart { height: 12rem; }
 }

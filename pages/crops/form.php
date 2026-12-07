@@ -73,12 +73,14 @@
 
                 <label>
                     구역
-                    <select id="zone_id" name="zone_id" required>
-                    <option value="">구역을 선택해 주세요</option>
-                    <?php foreach ($zones as $zone): ?>
-                        <option value="<?= (int) $zone['zone_id'] ?>"><?= htmlspecialchars($zone['zone_name'], ENT_QUOTES, 'UTF-8') ?></option>
-                    <?php endforeach; ?>
-                </select>
+                    <span class="editor-select">
+                        <select id="zone_id" name="zone_id" required>
+                            <option value="">구역을 선택해 주세요</option>
+                            <?php foreach ($zones as $zone): ?>
+                                <option value="<?= (int) $zone['zone_id'] ?>"><?= htmlspecialchars($zone['zone_name'], ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </span>
                 </label>
                 </div>
                 <?php if ($zones === [] && $error === ''): ?>

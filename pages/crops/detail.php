@@ -69,14 +69,16 @@
         <?php require __DIR__ . '/../../includes/head.php'; ?>
     </head>
     <body>
-        <main>
-            <?php require __DIR__ . '/../../includes/navigation.php'; ?>
-            <h1>작물 상세</h1>
+        <?php require __DIR__ . '/../../includes/navigation.php'; ?>
+        <main class="workspace">
+            <a class="back-link" href="/Nuvia/pages/crops/crop_overview.php">← 목록으로 돌아가기</a>
+            <h1><?= htmlspecialchars($crop['crop_name'] ?? '작물 상세', ENT_QUOTES, 'UTF-8') ?></h1>
             <?php if ($error !== ''): ?>
                 <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
             <?php else: ?>
-                <h2><?= htmlspecialchars($crop['crop_name'], ENT_QUOTES, 'UTF-8') ?></h2>
-                <dl>
+                <section class="panel">
+                    <h2>작물 정보</h2>
+                    <dl class="crop-facts">
                     <dt>품종</dt>
                     <dd><?= htmlspecialchars($crop['variety'] ?? '미입력', ENT_QUOTES, 'UTF-8') ?></dd>
                     <dt>정식일</dt>
@@ -85,8 +87,9 @@
                     <dd><?= htmlspecialchars($crop['expected_harvest_date'], ENT_QUOTES, 'UTF-8') ?></dd>
                     <dt>재배 구역</dt>
                     <dd><?= htmlspecialchars($crop['zone_name'], ENT_QUOTES, 'UTF-8') ?></dd>
-                </dl>
-                <section id="measurements">
+                    </dl>
+                </section>
+                <section id="measurements" class="panel">
                     <h2>최근 측정 기록</h2>
                     <?php if ($measurementFlash !== ''): ?>
                         <p role="status"><?= htmlspecialchars($measurementFlash, ENT_QUOTES, 'UTF-8') ?></p>
@@ -97,7 +100,7 @@
                         <?php if ($measurements === []): ?>
                             <p>등록된 측정 기록이 없어요.</p>
                         <?php else: ?>
-                            <ul>
+                            <ul class="record-list">
                                 <?php foreach ($measurements as $measurement): ?>
                                     <li>
                                         <?= htmlspecialchars($measurement['measured_at'], ENT_QUOTES, 'UTF-8') ?> ·
@@ -109,7 +112,7 @@
                             </ul>
                         <?php endif; ?>
                         <details>
-                            <summary>기록 추가</summary>
+                            <summary class="button button-secondary">+ 기록 추가</summary>
                             <form method="post" action="/Nuvia/actions/measurements/register.php">
                                 <input type="hidden" name="crop_id" value="<?= $cropId ?>">
                                 <input type="hidden" name="measurement_csrf" value="<?= htmlspecialchars($_SESSION['measurement_csrf'], ENT_QUOTES, 'UTF-8') ?>">
@@ -127,7 +130,7 @@
                     <?php endif; ?>
                 </section>
             <?php endif; ?>
-            <a href="/Nuvia/pages/crops/crop_overview.php">작물 목록으로 돌아가기</a>
+
         </main>
     </body>
 </html>

@@ -23,11 +23,20 @@
         <?php require __DIR__ . '/../../includes/head.php'; ?>
     </head>
     <body>
-        <main>
-            <?php require __DIR__ . '/../../includes/navigation.php'; ?>
-            <h1>작물 등록이 완료됐어요</h1>
-            <a href="/Nuvia/pages/crops/crop_overview.php">목록으로</a>
-            <a class="button" href="/Nuvia/pages/crops/detail.php?id=<?= $cropId ?>">등록한 작물 보기</a>
+        <?php require __DIR__ . '/../../includes/navigation.php'; ?>
+        <main class="workspace completion-layout">
+            <section class="panel completion-card">
+                <picture class="completion-icon">
+                    <source media="(max-width: 700px)" srcset="/Nuvia/assets/figma/complete-mobile-frame.svg">
+                    <img src="/Nuvia/assets/figma/complete-desktop-frame.svg" alt="">
+                </picture>
+                <h1>작물 등록이 완료되었어요</h1>
+                <p>‘작물 관리’ 탭에서 등록한 작물을 관리할 수 있어요.</p>
+                <div class="form-actions">
+                    <a class="button button-secondary" href="/Nuvia/pages/crops/crop_overview.php">목록으로</a>
+                    <a class="button" href="/Nuvia/pages/crops/detail.php?id=<?= $cropId ?>">등록한 작물 보기</a>
+                </div>
+            </section>
         </main>
     </body>
 </html>

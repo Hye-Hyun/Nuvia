@@ -37,22 +37,38 @@
 <!DOCTYPE html>
 <html lang="ko">
     <head>
-        <meta charset='UTF-8'>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <?php require __DIR__ . '/../includes/head.php'; ?>
         <title>Nuvia - 마이페이지</title>
     </head>
     <body>
-        <h1>마이페이지</h1>
+        <?php require __DIR__ . '/../includes/navigation.php'; ?>
+        <main class="workspace">
+            <h1>마이 페이지</h1>
+            <div class="account-grid">
+                <section class="panel account-profile">
+                    <img src="/Nuvia/assets/figma/account-mypage1.svg" alt="">
+                    <h2><?= htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p class="muted">농장 관리 계정</p>
 
-        <a class="account_update" href="./account_update.php">
-            <h5>회원 정보 수정</h5>
-            <hr>
-            <strong>아이디 및 비밀번호 변경</strong>
-        </a>
+                    <form method="POST" action="/Nuvia/actions/accounts/logout.php">
+                        <input type="hidden" name="logout_csrf" value="<?= htmlspecialchars($_SESSION['logout_csrf'], ENT_QUOTES, 'UTF-8')?>">
 
-        <form method="POST" action="/Nuvia/actions/accounts/logout.php">
-            <input type="hidden" name="logout_csrf" value="<?= htmlspecialchars($_SESSION['logout_csrf'], ENT_QUOTES, 'UTF-8')?>">
-
-            <button type="submit">로그아웃</button>
-        </form>
+                        <button class="button-secondary" type="submit">로그아웃</button>
+                    </form>
+                </section>
+                <div class="account-links">
+                    <a class="panel account-link" href="./account_update.php">
+                        <h2>회원 정보 수정</h2>
+                        <p>아이디 및 비밀번호 변경</p>
+                    </a>
+                    <a class="panel account-link" href="./help.php">
+                        <h2>도움말</h2>
+                        <p>누비아 사용 가이드</p>
+                    </a>
+                </div>
+            </div>
+        </main>
     </body>
 </html>

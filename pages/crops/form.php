@@ -29,10 +29,14 @@
 <html lang="ko">
     <head>
         <meta charset = "UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Nuvia - 작물 등록</title>
+        <?php require __DIR__ . '/../../includes/head.php'; ?>
     </head>
 
     <body>
+        <main>
+        <?php require __DIR__ . '/../../includes/navigation.php'; ?>
         <h1>작물 등록</h1>
 
         <?php if($error !== ''):?>
@@ -70,5 +74,6 @@
             <button type="submit" <?= $zones === [] ? 'disabled' : '' ?>>등록하기</button>
             <a href="/Nuvia/pages/crops/crop_overview.php">작물 관리로 돌아가기</a>
         </form>
-        </body>
+        </main>
+    </body>
 </html>

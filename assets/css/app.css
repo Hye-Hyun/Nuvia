@@ -308,3 +308,47 @@ button:disabled { cursor: default; opacity: .55; }
     .crop-filters label:first-child { grid-column: 1 / -1; }
     .crop-filters input { background: #eaf3ef; }
 }
+
+.farm-status h2 { margin-bottom: 1.25rem; }
+.farm-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.farm-summary .panel { margin: 0; }
+.farm-summary dt { color: var(--muted); font-size: .875rem; }
+.farm-summary dd { margin: .5rem 0 0; color: var(--accent); font-size: 1.5rem; font-weight: 650; }
+.environment-trend { margin-top: 1.5rem; }
+.trend-heading, .trend-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.trend-heading { justify-content: space-between; margin-bottom: 1rem; }
+.trend-heading h2 { margin-bottom: 0; }
+.trend-controls select { width: auto; max-width: min(100%, 14rem); }
+.trend-zone-select { position: relative; min-width: 0; max-width: 100%; }
+.trend-zone-select select { display: block; appearance: none; padding-inline: .75rem 2.75rem; }
+.trend-zone-select::after {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 1.25rem;
+    width: .5rem;
+    height: .5rem;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+    content: "";
+}
+@media (forced-colors: active) {
+    .trend-zone-select select { appearance: auto; }
+    .trend-zone-select::after { content: none; }
+}
+.trend-controls[hidden] { display: none; }
+.trend-chart { position: relative; height: 15rem; margin-top: .75rem; }
+.trend-empty { padding: 2.5rem 1rem; border-radius: .5rem; background: #f5f8f7; text-align: center; }
+.trend-data { margin-top: 1rem; font-size: .875rem; }
+.trend-data summary { cursor: pointer; }
+.trend-data table { width: 100%; margin-top: .75rem; border-collapse: collapse; text-align: left; }
+.trend-data th, .trend-data td { padding: .45rem .25rem; border-bottom: 1px solid var(--line); }
+
+@media (max-width: 700px) {
+    .farm-summary { display: block; padding: .5rem 1rem; border-radius: .75rem; background: var(--surface); box-shadow: var(--card-shadow); }
+    .farm-summary .panel { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: .75rem; padding: .85rem 0; border-radius: 0; box-shadow: none; }
+    .farm-summary .panel + .panel { border-top: 1px solid var(--line); }
+    .farm-summary dd { margin: 0; font-size: 1rem; }
+    .trend-chart { height: 12rem; }
+}

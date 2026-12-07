@@ -41,8 +41,9 @@
                     type: 'category',
                     offset: true,
                     ticks: { maxRotation: 0 },
+                    grid: { display: false },
                 },
-                y: { title: { display: true } },
+                y: { title: { display: true }, ticks: { maxTicksLimit: 5 } },
             },
         },
     });

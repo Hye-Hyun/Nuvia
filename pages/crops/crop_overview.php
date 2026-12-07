@@ -15,7 +15,7 @@
         require __DIR__ . '/../../app/db.php';
 
         $statement = $pdo->prepare(
-            'SELECT crop_name, created_at
+            'SELECT crop_id, crop_name, created_at
              FROM crops
              WHERE member_id = :member_id
              ORDER BY created_at DESC, crop_id DESC'
@@ -35,12 +35,14 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Nuvia - 작물 관리</title>
+        <?php require __DIR__ . '/../../includes/head.php'; ?>
     </head>
     <body>
         <main>
+            <?php require __DIR__ . '/../../includes/navigation.php'; ?>
             <h1>작물 관리</h1>
 
-            <a href="/Nuvia/pages/crops/form.php">작물 등록</a>
+            <a class="button" href="/Nuvia/pages/crops/form.php">작물 등록</a>
 
             <?php if ($error !== ''): ?>
                 <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
@@ -50,7 +52,9 @@
                 <ul>
                     <?php foreach ($crops as $crop): ?>
                         <li>
-                            <?= htmlspecialchars($crop['crop_name'], ENT_QUOTES, 'UTF-8') ?>
+                            <a href="/Nuvia/pages/crops/detail.php?id=<?= (int) $crop['crop_id'] ?>">
+                                <?= htmlspecialchars($crop['crop_name'], ENT_QUOTES, 'UTF-8') ?>
+                            </a>
                             <span>등록일 <?= htmlspecialchars($crop['created_at'], ENT_QUOTES, 'UTF-8') ?></span>
                         </li>
                     <?php endforeach; ?>

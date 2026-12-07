@@ -105,11 +105,13 @@
             'expected_harvest_date' => $expectedHarvestDate,
             'zone_id' => $zoneId
         ]);
+        $cropId = (int) $pdo->lastInsertId();
 
     } catch (PDOException $exception){
         error_log($exception->getMessage());
         cropRegisterError('작물을 저장하지 못했습니다. 다시 시도해주세요.');
     }
 
-    header('Location: /Nuvia/pages/crops/crop_overview.php', true, 303);
+    $_SESSION['crop_registered'] = $cropId;
+    header('Location: /Nuvia/pages/crops/complete.php', true, 303);
     exit;

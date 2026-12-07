@@ -17,9 +17,16 @@
         <?php require __DIR__ . '/../includes/head.php'; ?>
     </head>
     <body>
-        <main>
-            <?php require __DIR__ . '/../includes/navigation.php'; ?>
-            <h1>대시보드</h1>
+        <?php require __DIR__ . '/../includes/navigation.php'; ?>
+        <main class="workspace">
+            <header class="page-heading">
+                <h1>대시보드</h1>
+                <time datetime="<?= date('Y-m-d') ?>"><?= date('Y.m.d') ?></time>
+            </header>
+            <section class="panel">
+                <h2>농장 현황</h2>
+                <a class="button button-secondary" href="/Nuvia/pages/crops/crop_overview.php">작물 관리</a>
+            </section>
         </main>
     </body>
 </html>

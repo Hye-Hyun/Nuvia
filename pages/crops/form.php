@@ -35,45 +35,61 @@
     </head>
 
     <body>
-        <main>
         <?php require __DIR__ . '/../../includes/navigation.php'; ?>
-        <h1>작물 등록</h1>
+        <main class="workspace">
+            <a class="back-link" href="/Nuvia/pages/crops/crop_overview.php">← 목록으로 돌아가기</a>
+            <h1>작물 등록</h1>
 
-        <?php if($error !== ''):?>
-            <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8')?></p>
-        <?php endif; ?>
-
-        <form method="POST" action="/Nuvia/actions/crops/register.php">
-            <input type="hidden" name="crop_register_csrf"
-                value="<?=htmlspecialchars($_SESSION['crop_register_csrf'], ENT_QUOTES, 'UTF-8') ?>">
-
-            <label for="crop_name">작물 이름</label>
-            <input type="text" id="crop_name" name="crop_name"
-                maxlength="100" required>
-
-            <label for="variety">품종 (선택)</label>
-            <input type="text" id="variety" name="variety" maxlength="100">
-
-            <label for="transplant_date">정식일</label>
-            <input type="date" id="transplant_date" name="transplant_date" required>
-
-            <label for="expected_harvest_date">수확 예정일</label>
-            <input type="date" id="expected_harvest_date" name="expected_harvest_date" required>
-
-            <label for="zone_id">구역</label>
-            <select id="zone_id" name="zone_id" required>
-                <option value="">구역을 선택해 주세요</option>
-                <?php foreach ($zones as $zone): ?>
-                    <option value="<?= (int) $zone['zone_id'] ?>"><?= htmlspecialchars($zone['zone_name'], ENT_QUOTES, 'UTF-8') ?></option>
-                <?php endforeach; ?>
-            </select>
-            <?php if ($zones === [] && $error === ''): ?>
-                <p>선택할 구역이 없어요.</p>
+            <?php if($error !== ''):?>
+                <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8')?></p>
             <?php endif; ?>
 
-            <button type="submit" <?= $zones === [] ? 'disabled' : '' ?>>등록하기</button>
-            <a href="/Nuvia/pages/crops/crop_overview.php">작물 관리로 돌아가기</a>
-        </form>
+            <form class="panel editor" method="POST" action="/Nuvia/actions/crops/register.php">
+                <input type="hidden" name="crop_register_csrf"
+                    value="<?=htmlspecialchars($_SESSION['crop_register_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+
+                <h2 class="editor-heading">작물 정보</h2>
+                <div class="editor-fields">
+                <label>
+                    작물 이름
+                    <input type="text" id="crop_name" name="crop_name"
+                    maxlength="100" required>
+                </label>
+
+                <label>
+                    품종 (선택)
+                    <input type="text" id="variety" name="variety" maxlength="100">
+                </label>
+
+                <label>
+                    정식일
+                    <input type="date" id="transplant_date" name="transplant_date" required>
+                </label>
+
+                <label>
+                    수확 예정일
+                    <input type="date" id="expected_harvest_date" name="expected_harvest_date" required>
+                </label>
+
+                <label>
+                    구역
+                    <select id="zone_id" name="zone_id" required>
+                    <option value="">구역을 선택해 주세요</option>
+                    <?php foreach ($zones as $zone): ?>
+                        <option value="<?= (int) $zone['zone_id'] ?>"><?= htmlspecialchars($zone['zone_name'], ENT_QUOTES, 'UTF-8') ?></option>
+                    <?php endforeach; ?>
+                </select>
+                </label>
+                </div>
+                <?php if ($zones === [] && $error === ''): ?>
+                    <p>선택할 구역이 없어요.</p>
+                <?php endif; ?>
+
+                <div class="form-actions">
+                    <a class="button button-secondary" href="/Nuvia/pages/crops/crop_overview.php">취소</a>
+                    <button type="submit" <?= $zones === [] ? 'disabled' : '' ?>>등록하기</button>
+                </div>
+            </form>
         </main>
     </body>
 </html>

@@ -90,7 +90,7 @@
                 <h2 id="farm-status-title">농장 현황</h2>
                 <dl class="farm-summary">
                     <div class="panel farm-summary-row">
-                        <dt>재배 작물</dt>
+                        <dt><a class="farm-summary-link" href="/Nuvia/pages/crops/crop_overview.php">재배 작물</a></dt>
                         <dd><?= $cropCount === null ? '—' : $cropCount . '개' ?></dd>
                     </div>
                     <div class="panel farm-summary-row">

@@ -7,6 +7,13 @@
         exit;
     }
 
+    require __DIR__ . '/../app/environment.php';
+    $cropMetrics = [
+        'temperature' => ['작물 측정 온도', '°C'],
+        'humidity' => ['작물 측정 상대습도', '%'],
+        'soil_moisture' => ['토양 수분', '%'],
+    ];
+    $trendMetrics = $environmentFields + $cropMetrics;
     $cropCount = null;
     $zones = [];
     $selectedZone = null;
@@ -22,22 +29,34 @@
         $cropStatement->execute(['user_id' => $userId]);
         $cropCount = (int) $cropStatement->fetchColumn();
 
-        $zoneStatement = $pdo->prepare(
-            'SELECT DISTINCT z.zone_id, z.zone_name
-             FROM zones z
-             JOIN crops c ON c.zone_id = z.zone_id
-             WHERE c.member_id = :user_id
-             ORDER BY z.zone_name, z.zone_id'
-        );
-        $zoneStatement->execute(['user_id' => $userId]);
-        $zones = $zoneStatement->fetchAll(PDO::FETCH_ASSOC);
-
-        $zoneIds = array_map('intval', array_column($zones, 'zone_id'));
+        $zones = environmentZones($pdo, $userId);
         $requestedZone = filter_input(INPUT_GET, 'zone_id', FILTER_VALIDATE_INT);
-        $selectedZone = in_array($requestedZone, $zoneIds, true)
-            ? $requestedZone : ($zoneIds[0] ?? null);
+        $selectedZone = is_int($requestedZone) && isset($zones[$requestedZone])
+            ? $requestedZone : array_key_first($zones);
 
         if ($selectedZone !== null) {
+            $range = [
+                'user_id' => $userId,
+                'zone_id' => $selectedZone,
+                'period_start' => $periodStart->format('Y-m-d H:i:s'),
+                'period_end' => $today->modify('+1 day')->format('Y-m-d H:i:s'),
+            ];
+
+            // TIMESTAMP dates must use the same timezone as the visible chart dates.
+            $pdo->exec("SET time_zone = '+09:00'");
+            $statement = $pdo->prepare(
+                'SELECT DATE(recorded_at) AS measured_on,
+                        AVG(air_temperature) AS air_temperature, AVG(air_humidity) AS air_humidity,
+                        AVG(soil_temperature) AS soil_temperature, AVG(solar_irradiance) AS solar_irradiance,
+                        AVG(wind_speed) AS wind_speed, AVG(co2) AS co2, AVG(cumulative_solar) AS cumulative_solar
+                 FROM environment_readings
+                 WHERE member_id = :user_id AND zone_id = :zone_id
+                   AND recorded_at >= :period_start AND recorded_at < :period_end
+                 GROUP BY DATE(recorded_at)'
+            );
+            $statement->execute($range);
+            $days = array_column($statement->fetchAll(PDO::FETCH_ASSOC), null, 'measured_on');
+
             $statement = $pdo->prepare(
                 'SELECT DATE(m.measured_at) AS measured_on,
                         AVG(m.temperature) AS temperature,
@@ -52,19 +71,21 @@
                  GROUP BY DATE(m.measured_at)
                  ORDER BY measured_on ASC'
             );
-            $statement->execute([
-                'user_id' => $userId,
-                'zone_id' => $selectedZone,
-                'period_start' => $periodStart->format('Y-m-d H:i:s'),
-                'period_end' => $today->modify('+1 day')->format('Y-m-d H:i:s'),
-            ]);
-            $measurements = $statement->fetchAll(PDO::FETCH_ASSOC);
+            $statement->execute($range);
+            foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $day) {
+                $date = $day['measured_on'];
+                $days[$date] = ($days[$date] ?? []) + $day;
+            }
+            ksort($days);
+            $measurements = array_values($days);
         }
     } catch (PDOException $exception) {
         error_log($exception->getMessage());
         http_response_code(500);
         $loadError = '대시보드 정보를 불러오지 못했어요. 다시 시도해 주세요.';
     }
+    $defaultMetric = isset($days) && array_filter($days, static fn (array $day): bool => isset($day['air_temperature']))
+        ? 'air_temperature' : ($measurements !== [] ? 'temperature' : 'air_temperature');
 ?>
 <!DOCTYPE html>
 <html lang="ko">
@@ -116,10 +137,10 @@
                                 <label for="dashboard-zone" class="visually-hidden">구역</label>
                                 <span class="trend-zone-select">
                                     <select id="dashboard-zone" name="zone_id">
-                                        <?php foreach ($zones as $zone): ?>
-                                            <option value="<?= (int) $zone['zone_id'] ?>"
-                                                <?= (int) $zone['zone_id'] === $selectedZone ? 'selected' : '' ?>>
-                                                <?= htmlspecialchars($zone['zone_name'], ENT_QUOTES, 'UTF-8') ?>
+                                        <?php foreach ($zones as $id => $zoneName): ?>
+                                            <option value="<?= (int) $id ?>"
+                                                <?= (int) $id === $selectedZone ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($zoneName, ENT_QUOTES, 'UTF-8') ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
@@ -127,14 +148,18 @@
                                 <button class="button-secondary" type="submit">보기</button>
                             </form>
                         <?php endif; ?>
-                        <?php if ($measurements !== []): ?>
-                            <div class="trend-controls" id="trend-metric-controls" hidden>
+                        <?php if ($selectedZone !== null && $loadError === ''): ?>
+                            <div class="trend-controls" id="trend-metric-controls" <?= $measurements !== [] ? 'hidden' : '' ?>>
                                 <label for="trend-metric" class="visually-hidden">측정 항목</label>
                                 <span class="trend-zone-select">
-                                    <select id="trend-metric">
-                                        <option value="temperature">온도 (℃)</option>
-                                        <option value="humidity">상대습도 (%)</option>
-                                        <option value="soil_moisture">토양 수분 (%)</option>
+                                    <select id="trend-metric" <?= $measurements === [] ? 'disabled' : '' ?>>
+                                        <?php foreach (['구역 환경' => $environmentFields, '작물 측정' => $cropMetrics] as $group => $metrics): ?>
+                                            <optgroup label="<?= $group ?>">
+                                                <?php foreach ($metrics as $field => [$label, $unit]): ?>
+                                                    <option value="<?= $field ?>" data-unit="<?= $unit ?>" <?= $field === $defaultMetric ? 'selected' : '' ?>><?= $label ?> (<?= $unit ?>)</option>
+                                                <?php endforeach; ?>
+                                            </optgroup>
+                                        <?php endforeach; ?>
                                     </select>
                                 </span>
                             </div>
@@ -145,7 +170,7 @@
                 <?php if ($loadError !== ''): ?>
                     <p class="trend-empty" role="alert"><?= $loadError ?></p>
                 <?php elseif ($zones === []): ?>
-                    <p class="trend-empty">작물을 등록하면 구역별 환경 변화를 볼 수 있어요.</p>
+                    <p class="trend-empty">환경 관리에서 구역을 추가하면 구역별 환경 변화를 볼 수 있어요.</p>
                 <?php elseif ($measurements === []): ?>
                     <p class="trend-empty">선택한 구역에 최근 7일간의 측정 기록이 없어요.</p>
                 <?php else: ?>
@@ -154,24 +179,32 @@
                             data-start="<?= $periodStart->format('Y-m-d') ?>"
                             data-end="<?= $today->format('Y-m-d') ?>"></canvas>
                     </div>
+                    <p class="trend-empty" id="trend-metric-empty" role="status" hidden>이 항목의 최근 7일 기록이 없어요.</p>
                     <script id="environment-data" type="application/json"><?= json_encode($measurements, JSON_HEX_TAG) ?></script>
                     <details class="trend-data">
                         <summary>일별 평균값 보기</summary>
-                        <table>
-                            <thead>
-                                <tr><th scope="col">날짜</th><th scope="col">온도 (℃)</th><th scope="col">습도 (%)</th><th scope="col">토양 수분 (%)</th></tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($measurements as $day): ?>
+                        <div class="trend-table-scroll">
+                            <table>
+                                <thead>
                                     <tr>
-                                        <th scope="row"><?= htmlspecialchars($day['measured_on'], ENT_QUOTES, 'UTF-8') ?></th>
-                                        <td><?= round((float) $day['temperature'], 1) ?></td>
-                                        <td><?= round((float) $day['humidity'], 1) ?></td>
-                                        <td><?= round((float) $day['soil_moisture'], 1) ?></td>
+                                        <th scope="col">날짜</th>
+                                        <?php foreach ($trendMetrics as [$label, $unit]): ?>
+                                            <th scope="col"><?= $label ?> (<?= $unit ?>)</th>
+                                        <?php endforeach; ?>
                                     </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($measurements as $day): ?>
+                                        <tr>
+                                            <th scope="row"><?= htmlspecialchars($day['measured_on'], ENT_QUOTES, 'UTF-8') ?></th>
+                                            <?php foreach ($trendMetrics as $field => $_): ?>
+                                                <td><?= isset($day[$field]) ? round((float) $day[$field], 2) : '—' ?></td>
+                                            <?php endforeach; ?>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
                     </details>
                 <?php endif; ?>
             </section>

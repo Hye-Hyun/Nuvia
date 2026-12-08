@@ -19,6 +19,7 @@
     }
     const readingsByDate = new Map(days.map(day => [day.measured_on, day]));
     const chartContainer = document.getElementById('trend-chart-container');
+    const metricEmpty = document.getElementById('trend-metric-empty');
     chartContainer.hidden = false;
 
     const chart = new Chart(canvas, {
@@ -49,15 +50,21 @@
     });
 
     function updateChart() {
-        const label = metric.selectedOptions[0].textContent;
-        const isPercentage = metric.value !== 'temperature';
+        const option = metric.selectedOptions[0];
+        const label = option.textContent;
+        const unit = option.dataset.unit;
+        const isPercentage = unit === '%';
         canvas.setAttribute('aria-label', '최근 7일의 일별 평균 ' + label);
         chart.data.datasets[0].label = label;
-        chart.data.datasets[0].data = dates.map(date => {
-            const day = readingsByDate.get(date);
-            return day ? Math.round(Number(day[metric.value]) * 10) / 10 : null;
+        const points = dates.map(date => {
+            const value = readingsByDate.get(date)?.[metric.value];
+            return value == null ? null : Math.round(Number(value) * 100) / 100;
         });
-        chart.options.scales.y.title.text = isPercentage ? '%' : '℃';
+        chart.data.datasets[0].data = points;
+        const hasPoints = points.some(value => value !== null);
+        metricEmpty.hidden = hasPoints;
+        chartContainer.hidden = !hasPoints;
+        chart.options.scales.y.title.text = unit;
         chart.options.scales.y.min = isPercentage ? 0 : undefined;
         chart.options.scales.y.max = isPercentage ? 100 : undefined;
         chart.update();

@@ -3,7 +3,7 @@
     $activeMenu = match ($currentPage) {
         'dashboard.php' => 'dashboard',
         'mypage.php', 'account_update.php', 'help.php' => 'mypage',
-        'environment.php' => 'data',
+        'environment.php', 'environment_sensor.php' => 'data',
         default => 'plant',
     };
     $navigation = [

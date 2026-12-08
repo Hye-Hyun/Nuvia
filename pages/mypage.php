@@ -58,16 +58,22 @@
                         <button class="button-secondary" type="submit">로그아웃</button>
                     </form>
                 </section>
-                <div class="account-links">
+                <nav class="account-links" aria-label="마이 페이지 메뉴">
                     <a class="panel account-link" href="./account_update.php">
-                        <h2>회원 정보 수정</h2>
-                        <p>아이디 및 비밀번호 변경</p>
+                        <div>
+                            <h2>회원 정보 수정</h2>
+                            <p>아이디 및 비밀번호 변경</p>
+                        </div>
+                        <span class="account-link-arrow" aria-hidden="true">→</span>
                     </a>
                     <a class="panel account-link" href="./help.php">
-                        <h2>도움말</h2>
-                        <p>누비아 사용 가이드</p>
+                        <div>
+                            <h2>도움말</h2>
+                            <p>누비아 사용 가이드</p>
+                        </div>
+                        <span class="account-link-arrow" aria-hidden="true">→</span>
                     </a>
-                </div>
+                </nav>
             </div>
         </main>
     </body>

@@ -78,7 +78,7 @@
             <script defer src="/Nuvia/assets/js/dashboard.js?v=<?= filemtime(__DIR__ . '/../assets/js/dashboard.js') ?>"></script>
         <?php endif; ?>
     </head>
-    <body>
+    <body class="dashboard-page">
         <?php require __DIR__ . '/../includes/navigation.php'; ?>
         <main class="workspace">
             <header class="page-heading">
@@ -90,12 +90,12 @@
                 <h2 id="farm-status-title">농장 현황</h2>
                 <dl class="farm-summary">
                     <div class="panel farm-summary-row">
-                        <dt>재배 작물</dt>
+                        <dt><a class="farm-summary-link" href="/Nuvia/pages/crops/crop_overview.php">재배 작물</a></dt>
                         <dd><?= $cropCount === null ? '—' : $cropCount . '개' ?></dd>
                     </div>
                     <div class="panel farm-summary-row">
                         <dt>관심 작물</dt>
-                        <dd>준비 중</dd>
+                        <dd class="farm-summary-pending">준비 중</dd>
                     </div>
                     <div class="panel farm-summary-row">
                         <dt>구역</dt>
@@ -106,23 +106,40 @@
 
             <section class="panel environment-trend" aria-labelledby="environment-trend-title">
                 <header class="trend-heading">
-                    <h2 id="environment-trend-title">환경 변화</h2>
-                    <?php if ($zones !== []): ?>
-                        <form class="trend-controls" method="get">
-                            <label for="dashboard-zone" class="visually-hidden">구역</label>
-                            <span class="trend-zone-select">
-                                <select id="dashboard-zone" name="zone_id">
-                                    <?php foreach ($zones as $zone): ?>
-                                        <option value="<?= (int) $zone['zone_id'] ?>"
-                                            <?= (int) $zone['zone_id'] === $selectedZone ? 'selected' : '' ?>>
-                                            <?= htmlspecialchars($zone['zone_name'], ENT_QUOTES, 'UTF-8') ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </span>
-                            <button class="button-secondary" type="submit">보기</button>
-                        </form>
-                    <?php endif; ?>
+                    <div class="trend-title">
+                        <h2 id="environment-trend-title">환경 변화</h2>
+                        <p class="muted">최근 7일 · 일별 평균</p>
+                    </div>
+                    <div class="trend-toolbar">
+                        <?php if ($zones !== []): ?>
+                            <form class="trend-controls" method="get">
+                                <label for="dashboard-zone" class="visually-hidden">구역</label>
+                                <span class="trend-zone-select">
+                                    <select id="dashboard-zone" name="zone_id">
+                                        <?php foreach ($zones as $zone): ?>
+                                            <option value="<?= (int) $zone['zone_id'] ?>"
+                                                <?= (int) $zone['zone_id'] === $selectedZone ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($zone['zone_name'], ENT_QUOTES, 'UTF-8') ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </span>
+                                <button class="button-secondary" type="submit">보기</button>
+                            </form>
+                        <?php endif; ?>
+                        <?php if ($measurements !== []): ?>
+                            <div class="trend-controls" id="trend-metric-controls" hidden>
+                                <label for="trend-metric" class="visually-hidden">측정 항목</label>
+                                <span class="trend-zone-select">
+                                    <select id="trend-metric">
+                                        <option value="temperature">온도 (℃)</option>
+                                        <option value="humidity">상대습도 (%)</option>
+                                        <option value="soil_moisture">토양 수분 (%)</option>
+                                    </select>
+                                </span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
                 </header>
 
                 <?php if ($loadError !== ''): ?>
@@ -132,14 +149,6 @@
                 <?php elseif ($measurements === []): ?>
                     <p class="trend-empty">선택한 구역에 최근 7일간의 측정 기록이 없어요.</p>
                 <?php else: ?>
-                    <div class="trend-controls" id="trend-metric-controls" hidden>
-                        <label for="trend-metric">측정 항목</label>
-                        <select id="trend-metric">
-                            <option value="temperature">온도 (℃)</option>
-                            <option value="humidity">상대습도 (%)</option>
-                            <option value="soil_moisture">토양 수분 (%)</option>
-                        </select>
-                    </div>
                     <div class="trend-chart" id="trend-chart-container" hidden>
                         <canvas id="environment-chart" role="img" aria-label="최근 7일의 일별 평균 온도"
                             data-start="<?= $periodStart->format('Y-m-d') ?>"

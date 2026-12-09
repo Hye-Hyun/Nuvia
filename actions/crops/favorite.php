@@ -61,5 +61,24 @@
         exit('관심 작물 상태를 저장하지 못했습니다. 다시 시도해주세요.');
     }
 
-    header('Location: /Nuvia/pages/crops/detail.php?id=' . $cropId, true, 303);
+    $destination = '/Nuvia/pages/crops/detail.php?id=' . $cropId;
+    if (filter_input(INPUT_GET, 'return') === 'list') {
+        $filters = [];
+        $search = trim((string) filter_input(INPUT_GET, 'q'));
+        $zone = filter_input(INPUT_GET, 'zone', FILTER_VALIDATE_INT);
+        if ($search !== '') {
+            $filters['q'] = $search;
+        }
+        if (is_int($zone)) {
+            $filters['zone'] = $zone;
+        }
+        if (filter_input(INPUT_GET, 'favorites') === '1') {
+            $filters['favorites'] = '1';
+        }
+        $destination = '/Nuvia/pages/crops/crop_overview.php';
+        if ($filters !== []) {
+            $destination .= '?' . http_build_query($filters);
+        }
+    }
+    header('Location: ' . $destination, true, 303);
     exit;

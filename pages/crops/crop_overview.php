@@ -11,6 +11,20 @@
     $crops = [];
     $search = trim((string) filter_input(INPUT_GET, 'q'));
     $zoneFilter = filter_input(INPUT_GET, 'zone', FILTER_VALIDATE_INT);
+    $favoritesOnly = filter_input(INPUT_GET, 'favorites') === '1';
+    $_SESSION['favorite_csrf'] ??= bin2hex(random_bytes(32));
+    $filters = [];
+    if ($search !== '') {
+        $filters['q'] = $search;
+    }
+    if (is_int($zoneFilter)) {
+        $filters['zone'] = $zoneFilter;
+    }
+    $allQuery = http_build_query($filters);
+    $favoritesQuery = http_build_query($filters + ['favorites' => '1']);
+    $favoriteAction = '/Nuvia/actions/crops/favorite.php?' . http_build_query(
+        ['return' => 'list'] + $filters + ($favoritesOnly ? ['favorites' => '1'] : [])
+    );
     $cropZones = [];
     $error = '';
 
@@ -18,7 +32,8 @@
         require __DIR__ . '/../../app/db.php';
 
         $statement = $pdo->prepare(
-            'SELECT crops.crop_id, crops.crop_name, crops.transplant_date, crops.expected_harvest_date, crops.zone_id, zones.zone_name
+            'SELECT crops.crop_id, crops.crop_name, crops.transplant_date, crops.expected_harvest_date,
+                    crops.zone_id, crops.is_favorite, zones.zone_name
              FROM crops
              LEFT JOIN zones ON zones.zone_id = crops.zone_id
              WHERE crops.member_id = :member_id
@@ -35,6 +50,7 @@
         $crops = array_filter($crops, static fn (array $crop): bool =>
             ($search === '' || stripos($crop['crop_name'], $search) !== false)
             && (!is_int($zoneFilter) || (int) $crop['zone_id'] === $zoneFilter)
+            && (!$favoritesOnly || (int) $crop['is_favorite'] === 1)
         );
     } catch (PDOException $exception) {
         error_log($exception->getMessage());
@@ -59,9 +75,12 @@
                 <a class="button" href="/Nuvia/pages/crops/form.php">+ 작물 추가</a>
             </header>
 
-            <?php if ($error === '' && ($crops !== [] || $search !== '' || is_int($zoneFilter))): ?>
+            <?php if ($error === ''): ?>
                 <form class="crop-filters" method="get">
-                    <label>
+                    <?php if ($favoritesOnly): ?>
+                        <input type="hidden" name="favorites" value="1">
+                    <?php endif; ?>
+                    <label class="crop-search-field">
                         <span class="visually-hidden">작물 이름 검색</span>
                         <input type="search" name="q" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>" placeholder="이름으로 작물 검색">
                     </label>
@@ -76,12 +95,16 @@
                     </label>
                     <button type="submit" class="button-secondary">검색</button>
                 </form>
+                <nav class="crop-list-views" aria-label="작물 목록 필터">
+                    <a href="/Nuvia/pages/crops/crop_overview.php<?= $allQuery !== '' ? '?' . htmlspecialchars($allQuery, ENT_QUOTES, 'UTF-8') : '' ?>" <?= !$favoritesOnly ? 'aria-current="page"' : '' ?>>모든 작물</a>
+                    <a href="/Nuvia/pages/crops/crop_overview.php?<?= htmlspecialchars($favoritesQuery, ENT_QUOTES, 'UTF-8') ?>" <?= $favoritesOnly ? 'aria-current="page"' : '' ?>>관심 작물</a>
+                </nav>
             <?php endif; ?>
 
             <?php if ($error !== ''): ?>
                 <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
             <?php elseif ($crops === []): ?>
-                <p><?= $search !== '' || is_int($zoneFilter) ? '조건에 맞는 작물이 없어요.' : '아직 등록한 작물이 없습니다.' ?></p>
+                <p><?= $search !== '' || is_int($zoneFilter) ? '조건에 맞는 작물이 없어요.' : ($favoritesOnly ? '아직 등록한 관심 작물이 없어요.' : '아직 등록한 작물이 없습니다.') ?></p>
             <?php else: ?>
                 <div class="panel crop-list">
                     <div class="crop-row crop-list-heading" aria-hidden="true">
@@ -89,7 +112,11 @@
                     </div>
                     <ul role="list">
                         <?php foreach ($crops as $crop): ?>
-                            <li>
+                            <?php
+                                $isFavorite = (int) $crop['is_favorite'] === 1;
+                                $favoriteLabel = $crop['crop_name'] . ' 관심 작물';
+                            ?>
+                            <li class="crop-list-item">
                                 <a class="crop-row crop-link" href="/Nuvia/pages/crops/detail.php?id=<?= (int) $crop['crop_id'] ?>">
                                     <strong><?= htmlspecialchars($crop['crop_name'], ENT_QUOTES, 'UTF-8') ?></strong>
                                     <span class="crop-zone"><?= htmlspecialchars($crop['zone_name'] ?? '미지정', ENT_QUOTES, 'UTF-8') ?></span>
@@ -97,6 +124,16 @@
                                     <span><span class="crop-date-label">수확 예정일 </span><?= htmlspecialchars(str_replace('-', '.', $crop['expected_harvest_date']), ENT_QUOTES, 'UTF-8') ?></span>
                                     <span class="crop-detail-label" aria-hidden="true">상세 보기 →</span>
                                 </a>
+                                <form class="crop-list-favorite" method="post" action="<?= htmlspecialchars($favoriteAction, ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="hidden" name="crop_id" value="<?= (int) $crop['crop_id'] ?>">
+                                    <input type="hidden" name="is_favorite" value="<?= $isFavorite ? 0 : 1 ?>">
+                                    <input type="hidden" name="favorite_csrf" value="<?= htmlspecialchars($_SESSION['favorite_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <button class="button-secondary" type="submit"
+                                        aria-label="<?= htmlspecialchars($favoriteLabel, ENT_QUOTES, 'UTF-8') ?>"
+                                        aria-pressed="<?= $isFavorite ? 'true' : 'false' ?>">
+                                        <span aria-hidden="true"><?= $isFavorite ? '♥' : '♡' ?></span>
+                                    </button>
+                                </form>
                             </li>
                         <?php endforeach; ?>
                     </ul>

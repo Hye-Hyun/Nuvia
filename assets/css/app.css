@@ -148,6 +148,25 @@ button:disabled { cursor: default; opacity: .55; }
 .crop-link strong { color: var(--accent); overflow-wrap: anywhere; }
 .crop-date-label { display: none; }
 .crop-list + .muted { margin-top: 1.5rem; }
+.crop-list-item { position: relative; }
+.crop-list-item .crop-link, .crop-list-heading { padding-inline-end: 3.75rem; }
+.crop-list-favorite {
+    position: absolute;
+    inset-inline-end: .75rem;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+}
+.crop-list-favorite button {
+    width: 2.75rem;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    font-size: 1.375rem;
+    line-height: 1;
+}
+.crop-list-views { display: flex; gap: .875rem; margin: -1rem 0 1.25rem; }
+.crop-list-views a { padding-block: .375rem; color: var(--muted); font-size: .875rem; text-decoration: none; }
+.crop-list-views a[aria-current] { border-bottom: 2px solid var(--accent); color: var(--accent); font-weight: 600; }
 
 .crop-detail > section + section { margin-top: 1.75rem; }
 .crop-detail-heading { flex-wrap: wrap; }
@@ -384,6 +403,9 @@ button:disabled { cursor: default; opacity: .55; }
     .crop-list ul { display: grid; gap: 1rem; }
     .crop-link { grid-template-columns: 1fr 1fr; gap: .45rem .75rem; min-height: 8.5rem; padding: 1.75rem 1.375rem; border: 0; border-radius: 1rem; background: white; box-shadow: var(--card-shadow); }
     .crop-link strong, .crop-link .crop-zone { grid-column: 1 / -1; }
+    .crop-list-item .crop-link { padding-inline-end: 1.375rem; }
+    .crop-list-item .crop-link strong { padding-inline-end: 2.75rem; }
+    .crop-list-favorite { inset-block-start: .875rem; inset-inline-end: .75rem; transform: none; }
     .crop-zone { color: var(--muted); }
     .crop-date-label { display: inline; }
     .crop-detail-heading { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-bottom: 1.75rem; }
@@ -542,7 +564,7 @@ button:disabled { cursor: default; opacity: .55; }
 
 @media (max-width: 700px) {
     .crop-filters { grid-template-columns: minmax(0, 1fr) auto; }
-    .crop-filters label:first-child { grid-column: 1 / -1; }
+    .crop-filters .crop-search-field { grid-column: 1 / -1; }
     .crop-filters input { background: #eaf3ef; }
 }
 

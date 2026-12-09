@@ -518,6 +518,14 @@ button:disabled { cursor: default; opacity: .55; }
 .environment-grid dd { margin: .65rem 0 0; color: var(--accent); font-size: 1.5rem; font-weight: 650; }
 .environment-heading { flex-wrap: wrap; }
 .environment-heading h2 { margin: 0; }
+.environment-record-actions { display: flex; justify-content: center; margin-top: .5rem; }
+.environment-record-actions a {
+    padding: .75rem 1rem;
+    color: var(--muted);
+    font-size: .875rem;
+    text-decoration: none;
+}
+.environment-record-actions a:hover { text-decoration: underline; }
 .sensor-back {
     min-height: 18px;
     padding-left: 21px;

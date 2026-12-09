@@ -630,7 +630,7 @@ button:disabled { cursor: default; opacity: .55; }
 }
 
 .crop-filters {
-    grid-template-columns: minmax(0, 40rem) minmax(7.5rem, max-content) auto;
+    grid-template-columns: minmax(0, 40rem) minmax(7.5rem, max-content) auto auto;
     align-items: start;
     margin-bottom: 1.5rem;
 }
@@ -639,6 +639,7 @@ button:disabled { cursor: default; opacity: .55; }
 @media (max-width: 700px) {
     .crop-filters { grid-template-columns: minmax(0, 1fr) auto; }
     .crop-filters .crop-search-field { grid-column: 1 / -1; }
+    .crop-export-button { grid-column: 1 / -1; justify-self: end; }
     .crop-filters input { background: #eaf3ef; }
 }
 

@@ -94,6 +94,8 @@
                         </select>
                     </label>
                     <button type="submit" class="button-secondary">검색</button>
+                    <button type="submit" class="button-secondary crop-export-button"
+                        formaction="/Nuvia/actions/crops/export.php">CSV 내보내기</button>
                 </form>
                 <nav class="crop-list-views" aria-label="작물 목록 필터">
                     <a href="/Nuvia/pages/crops/crop_overview.php<?= $allQuery !== '' ? '?' . htmlspecialchars($allQuery, ENT_QUOTES, 'UTF-8') : '' ?>" <?= !$favoritesOnly ? 'aria-current="page"' : '' ?>>모든 작물</a>

@@ -580,12 +580,6 @@ button:disabled { cursor: default; opacity: .55; }
 .trend-controls[hidden] { display: none; }
 .trend-chart { position: relative; height: 15rem; margin-top: .75rem; }
 .trend-empty { padding: 2.5rem 1rem; border-radius: .5rem; background: #f5f8f7; text-align: center; }
-.trend-data { margin-top: 1rem; font-size: .875rem; }
-.trend-data summary { cursor: pointer; }
-.trend-data table { width: 100%; margin-top: .75rem; border-collapse: collapse; text-align: left; }
-.trend-table-scroll { overflow-x: auto; }
-.trend-table-scroll th { white-space: nowrap; }
-.trend-data th, .trend-data td { padding: .45rem .25rem; border-bottom: 1px solid var(--line); }
 
 @media (max-width: 700px) {
     .dashboard-page .app-sidebar { padding-top: 2.5rem; }

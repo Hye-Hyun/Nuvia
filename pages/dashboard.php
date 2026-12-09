@@ -13,7 +13,6 @@
         'humidity' => ['작물 측정 상대습도', '%'],
         'soil_moisture' => ['토양 수분', '%'],
     ];
-    $trendMetrics = $environmentFields + $cropMetrics;
     $cropCount = null;
     $zones = [];
     $selectedZone = null;
@@ -181,31 +180,7 @@
                     </div>
                     <p class="trend-empty" id="trend-metric-empty" role="status" hidden>이 항목의 최근 7일 기록이 없어요.</p>
                     <script id="environment-data" type="application/json"><?= json_encode($measurements, JSON_HEX_TAG) ?></script>
-                    <details class="trend-data">
-                        <summary>일별 평균값 보기</summary>
-                        <div class="trend-table-scroll">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th scope="col">날짜</th>
-                                        <?php foreach ($trendMetrics as [$label, $unit]): ?>
-                                            <th scope="col"><?= $label ?> (<?= $unit ?>)</th>
-                                        <?php endforeach; ?>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($measurements as $day): ?>
-                                        <tr>
-                                            <th scope="row"><?= htmlspecialchars($day['measured_on'], ENT_QUOTES, 'UTF-8') ?></th>
-                                            <?php foreach ($trendMetrics as $field => $_): ?>
-                                                <td><?= isset($day[$field]) ? round((float) $day[$field], 2) : '—' ?></td>
-                                            <?php endforeach; ?>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    </details>
+                    <p class="trend-empty" id="trend-chart-error" role="alert" hidden>그래프를 불러오지 못했어요.</p>
                 <?php endif; ?>
             </section>
         </main>

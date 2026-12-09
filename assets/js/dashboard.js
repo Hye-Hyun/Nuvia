@@ -1,6 +1,6 @@
 (() => {
     if (typeof Chart !== 'function') {
-        document.querySelector('.trend-data').open = true;
+        document.getElementById('trend-chart-error').hidden = false;
         return;
     }
 

@@ -37,7 +37,7 @@
     $newPassword = $_POST['new_password'] ?? '';
 
     //입력값 검증
-    if (!is_string($username) || !is_string($currentPassword)
+    if (!is_string($newUsername) || !is_string($currentPassword)
         || !is_string($newPassword))
     {
         accountUpdateError('입력값을 확인해주세요.');
@@ -98,14 +98,14 @@
             accountUpdateError('현재 비밀번호가 일치하지 않습니다.');
         }
 
-        $username = $user['username'];
+        $username = $newUsername !== '' ? $newUsername : $user['username'];
         $passwordHash = $user['password_hash'];
 
         if($newPassword !== ''){
             $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
         }
 
-        $statement -> $pdo->prepare(
+        $statement = $pdo->prepare(
             'UPDATE users
             SET username = :username, password_hash = :password_hash
             WHERE ID = :id'
@@ -133,5 +133,5 @@
 
     unset($_SESSION['account_update_csrf'], $_SESSION['account_update_error']);
 
-    header('Location /Nuvia/pages/mypages.php', true, 303);
+    header('Location: /Nuvia/pages/mypage.php', true, 303);
     exit;

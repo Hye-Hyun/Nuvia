@@ -15,7 +15,7 @@
                     wind_speed, co2, cumulative_solar
              FROM environment_readings
              WHERE member_id = :member_id AND zone_id = :zone_id
-             ORDER BY reading_id DESC LIMIT 1'
+             ORDER BY recorded_at DESC, reading_id DESC LIMIT 1'
         );
         $statement->execute(['member_id' => $userId, 'zone_id' => $zoneId]);
         return $statement->fetch(PDO::FETCH_ASSOC);

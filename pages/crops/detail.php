@@ -8,6 +8,7 @@
     }
 
     $_SESSION['favorite_csrf'] ??= bin2hex(random_bytes(32));
+    $_SESSION['crop_delete_csrf'] ??= bin2hex(random_bytes(32));
 
     $cropId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
         'options' => ['min_range' => 1, 'max_range' => 4294967295],
@@ -211,6 +212,31 @@
                         </ul>
                     <?php endif; ?>
                 </section>
+
+                <div class="crop-delete-control">
+                    <button class="crop-delete-button" id="crop-delete-open" type="button"
+                        aria-haspopup="dialog" aria-controls="crop-delete-dialog">작물 삭제하기</button>
+                </div>
+
+                <dialog class="crop-delete-dialog" id="crop-delete-dialog"
+                    aria-labelledby="crop-delete-title" aria-describedby="crop-delete-description">
+                    <h2 id="crop-delete-title">작물을 삭제할까요?</h2>
+                    <p id="crop-delete-description">작물을 삭제하면 기록한 정보들을 다시 볼 수 없어요.</p>
+                    <form class="crop-delete-form" method="post" action="/Nuvia/actions/crops/delete.php">
+                        <input type="hidden" name="crop_id" value="<?= (int) $cropId ?>">
+                        <input type="hidden" name="crop_delete_csrf"
+                            value="<?= htmlspecialchars($_SESSION['crop_delete_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                        <button class="button-secondary" id="crop-delete-cancel" type="button" autofocus>취소</button>
+                        <button class="crop-delete-confirm" type="submit">삭제하기</button>
+                    </form>
+                </dialog>
+
+                <script>
+                    const deleteDialog = document.getElementById('crop-delete-dialog');
+                    document.getElementById('crop-delete-open').addEventListener('click', () => deleteDialog.showModal());
+                    document.getElementById('crop-delete-cancel').addEventListener('click', () => deleteDialog.close());
+                </script>
+
             <?php endif; ?>
 
         </main>

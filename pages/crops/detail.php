@@ -122,9 +122,9 @@
                                 <?= $isFavorite ? '관심 해제' : '관심 작물' ?>
                             </button>
                         </form>
-                        <button class="button-secondary crop-edit-button" type="button" disabled>
+                        <a class="button button-secondary crop-edit-button" href="/Nuvia/pages/crops/form.php?id=<?= (int) $cropId ?>">
                             <span aria-hidden="true">✎</span> 정보 수정
-                        </button>
+                        </a>
                     </div>
                 <?php endif; ?>
             </header>

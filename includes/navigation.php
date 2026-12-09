@@ -20,12 +20,11 @@
         <?php foreach ($navigation as $icon => [$label, $url, $activeAssets]): ?>
             <?php
                 $isActive = $icon === $activeMenu;
-                $assets = $isActive ? $activeAssets : 'nav';
-                $mobileAssets = $currentPage === 'mypage.php' && $icon === 'plant' ? 'mypage' : $assets;
+                $assets = $isActive ? $activeAssets : ($icon === 'plant' ? 'nav-inactive' : 'nav');
             ?>
             <a class="nav-item" href="<?= $url ?>" <?= $isActive ? 'aria-current="page"' : '' ?>>
                 <picture>
-                    <source media="(max-width: 700px)" srcset="/Nuvia/assets/figma/<?= $mobileAssets ?>-mobile-<?= $icon ?>.svg">
+                    <source media="(max-width: 700px)" srcset="/Nuvia/assets/figma/<?= $assets ?>-mobile-<?= $icon ?>.svg">
                     <img src="/Nuvia/assets/figma/<?= $assets ?>-desktop-<?= $icon ?>.svg" alt="">
                 </picture>
                 <span class="nav-label"><?= $label ?></span>

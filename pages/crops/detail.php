@@ -7,6 +7,8 @@
         exit;
     }
 
+    $_SESSION['favorite_csrf'] ??= bin2hex(random_bytes(32));
+
     $cropId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
         'options' => ['min_range' => 1, 'max_range' => 4294967295],
     ]);
@@ -20,7 +22,8 @@
 
             $statement = $pdo->prepare(
                 'SELECT crops.crop_name, crops.variety, crops.transplant_date,
-                        crops.expected_harvest_date, crops.zone_id, zones.zone_name
+                        crops.expected_harvest_date, crops.zone_id, zones.zone_name,
+                        crops.is_favorite
                  FROM crops
                  JOIN zones ON zones.zone_id = crops.zone_id
                  WHERE crops.crop_id = :crop_id AND crops.member_id = :member_id'
@@ -103,7 +106,27 @@
         <?php require __DIR__ . '/../../includes/navigation.php'; ?>
         <main class="workspace crop-detail">
             <a class="back-link" href="/Nuvia/pages/crops/crop_overview.php">← 목록으로 돌아가기</a>
-            <h1><?= htmlspecialchars($crop['crop_name'] ?? '작물 상세', ENT_QUOTES, 'UTF-8') ?></h1>
+            <header class="page-heading crop-detail-heading">
+                <h1><?= htmlspecialchars($crop['crop_name'] ?? '작물 상세', ENT_QUOTES, 'UTF-8') ?></h1>
+                <?php if ($crop !== false): ?>
+                    <?php $isFavorite = (int) $crop['is_favorite'] === 1; ?>
+                    <div class="crop-detail-actions">
+                        <form method="post" action="/Nuvia/actions/crops/favorite.php">
+                            <input type="hidden" name="crop_id" value="<?= (int) $cropId ?>">
+                            <input type="hidden" name="is_favorite" value="<?= $isFavorite ? 0 : 1 ?>">
+                            <input type="hidden" name="favorite_csrf"
+                                value="<?= htmlspecialchars($_SESSION['favorite_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                            <button class="button-secondary crop-favorite-button" type="submit">
+                                <span aria-hidden="true"><?= $isFavorite ? '♥' : '♡' ?></span>
+                                <?= $isFavorite ? '관심 해제' : '관심 작물' ?>
+                            </button>
+                        </form>
+                        <button class="button-secondary crop-edit-button" type="button" disabled>
+                            <span aria-hidden="true">✎</span> 정보 수정
+                        </button>
+                    </div>
+                <?php endif; ?>
+            </header>
             <?php if ($error !== ''): ?>
                 <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
             <?php else: ?>

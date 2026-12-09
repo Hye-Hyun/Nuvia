@@ -24,3 +24,6 @@ alter table crops
     add column zone_id int unsigned not null,
     add constraint fk_crops_zone
         foreign key (zone_id) references zones(zone_id);
+
+alter table crops
+    add column is_favorite tinyint(1) not null default 0;

@@ -150,6 +150,11 @@ button:disabled { cursor: default; opacity: .55; }
 .crop-list + .muted { margin-top: 1.5rem; }
 
 .crop-detail > section + section { margin-top: 1.75rem; }
+.crop-detail-heading { flex-wrap: wrap; }
+.crop-detail-heading h1 { min-width: 0; overflow-wrap: anywhere; }
+.crop-favorite-button { gap: .375rem; white-space: nowrap; }
+.crop-detail-actions { display: flex; gap: .75rem; }
+.crop-edit-button { gap: .375rem; white-space: nowrap; }
 .crop-detail h2 { margin-bottom: .875rem; }
 .crop-facts, .crop-environment-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .crop-facts dt { color: var(--muted); font-size: .8125rem; }
@@ -279,7 +284,19 @@ button:disabled { cursor: default; opacity: .55; }
     .crop-link strong, .crop-link .crop-zone { grid-column: 1 / -1; }
     .crop-zone { color: var(--muted); }
     .crop-date-label { display: inline; }
-    .crop-detail > h1 { margin-bottom: 1.5rem; color: #20332d; }
+    .crop-detail-heading { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-bottom: 1.75rem; }
+    .crop-detail-heading h1 { color: #20332d; }
+    .crop-detail-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.5rem, 5vw, 1.25rem); }
+    .crop-detail-actions button {
+        justify-self: stretch;
+        gap: .5rem;
+        min-height: 2.5rem;
+        padding: .375rem .25rem;
+        font-size: .8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .crop-detail-actions button span { font-size: 1.25rem; line-height: 1; }
     .crop-detail h2 { color: var(--accent); font-size: .875rem; }
     .crop-facts, .crop-environment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .crop-environment-grid .panel { padding: 1rem; }

@@ -10,6 +10,7 @@
     $cropId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
         'options' => ['min_range' => 1, 'max_range' => 4294967295],
     ]);
+    require __DIR__ . '/../../app/environment.php';
     $crop = false;
     $error = '';
 
@@ -19,7 +20,7 @@
 
             $statement = $pdo->prepare(
                 'SELECT crops.crop_name, crops.variety, crops.transplant_date,
-                        crops.expected_harvest_date, zones.zone_name
+                        crops.expected_harvest_date, crops.zone_id, zones.zone_name
                  FROM crops
                  JOIN zones ON zones.zone_id = crops.zone_id
                  WHERE crops.crop_id = :crop_id AND crops.member_id = :member_id'
@@ -39,7 +40,8 @@
     }
 
     $measurements = [];
-    $measurementError = '';
+    $environmentError = '';
+    $zoneReading = false;
     $measurementFlash = '';
     $records = [];
     $recordsError = '';
@@ -47,6 +49,13 @@
         $_SESSION['measurement_csrf'] ??= bin2hex(random_bytes(32));
         $measurementFlash = $_SESSION['measurement_flash'][$cropId] ?? '';
         unset($_SESSION['measurement_flash'][$cropId]);
+
+        try {
+            $zoneReading = latestEnvironmentReading($pdo, $userId, (int) $crop['zone_id']);
+        } catch (PDOException $exception) {
+            error_log($exception->getMessage());
+            $environmentError = '구역 환경값을 불러오지 못했어요.';
+        }
 
         try {
             $statement = $pdo->prepare(
@@ -59,7 +68,6 @@
             $measurements = $statement->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
-            $measurementError = '측정 기록을 불러오지 못했어요.';
         }
 
         $records = $measurements;
@@ -121,29 +129,29 @@
                     </dl>
                 </section>
 
-                <?php if ($measurementError === ''): ?>
-                    <?php $latest = $measurements[0] ?? null; ?>
                     <section class="crop-environment" aria-labelledby="crop-environment-title">
                         <h2 id="crop-environment-title">환경</h2>
-                        <?php if ($latest === null): ?>
-                            <p class="panel muted">아직 측정한 환경 기록이 없어요.</p>
+                        <?php if ($environmentError !== ''): ?>
+                            <p class="panel" role="alert"><?= htmlspecialchars($environmentError, ENT_QUOTES, 'UTF-8') ?></p>
+                        <?php elseif (!$zoneReading): ?>
+                            <p class="panel muted">이 구역에 입력된 환경값이 없어요.</p>
                         <?php else: ?>
                             <dl class="crop-environment-grid">
-                                <?php foreach (['temperature' => ['온도', '°C'], 'humidity' => ['상대습도', '%'], 'soil_moisture' => ['토양 수분', '%']] as $field => [$label, $unit]): ?>
+                                <?php foreach (['air_temperature', 'soil_temperature', 'air_humidity', 'solar_irradiance'] as $field): ?>
+                                    <?php [$label, $unit] = $environmentFields[$field]; ?>
                                     <div class="panel">
-                                        <dt><?= $label ?></dt>
-                                        <dd><?= (float) $latest[$field] ?><?= $unit ?></dd>
+                                        <dt><?= $field === 'solar_irradiance' ? '일사량' : $label ?></dt>
+                                        <dd><?= (float) $zoneReading[$field] ?> <?= $unit ?></dd>
                                     </div>
                                 <?php endforeach; ?>
                             </dl>
                         <?php endif; ?>
                     </section>
-                <?php endif; ?>
 
                 <section id="measurements" class="crop-records" aria-labelledby="crop-records-title">
                     <div class="crop-records-heading">
                         <h2 id="crop-records-title">최근 기록</h2>
-                        <a class="button button-secondary crop-record-add" href="/Nuvia/pages/crops/record.php?id=<?= $cropId ?>">+ 기록 추가</a>
+                        <a class="button button-secondary crop-record-add" href="/Nuvia/pages/crops/record.php?id=<?= $cropId ?>"><span aria-hidden="true">+</span> 기록 추가</a>
                     </div>
                     <?php if ($measurementFlash !== ''): ?>
                         <p role="status"><?= htmlspecialchars($measurementFlash, ENT_QUOTES, 'UTF-8') ?></p>
@@ -164,13 +172,15 @@
                                     <strong><?= htmlspecialchars($record['title'] ?? '환경 측정', ENT_QUOTES, 'UTF-8') ?></strong>
                                     <time class="muted" datetime="<?= $recordedAt->format($isMeasurement ? 'Y-m-d\TH:i:s' : 'Y-m-d') ?>"><?= $recordedAt->format('Y.m.d') ?><?php if ($isMeasurement): ?><span class="record-time"> <?= $recordedAt->format('H:i') ?></span><?php endif; ?></time>
                                     <div class="record-notes">
-                                        <span class="record-description muted"><?= htmlspecialchars($record['description'] ?? '특이사항 없음', ENT_QUOTES, 'UTF-8') ?></span>
                                         <?php if ($isMeasurement): ?>
                                             <div class="record-values">
                                                 <span>온도 <?= (float) $record['temperature'] ?>°C</span>
                                                 <span>상대습도 <?= (float) $record['humidity'] ?>%</span>
                                                 <span>토양 수분 <?= (float) $record['soil_moisture'] ?>%</span>
                                             </div>
+                                        <?php endif; ?>
+                                        <?php if (!$isMeasurement || $record['description'] !== null): ?>
+                                            <span class="record-description muted"><?= htmlspecialchars($record['description'] ?? '특이사항 없음', ENT_QUOTES, 'UTF-8') ?></span>
                                         <?php endif; ?>
                                     </div>
                                 </li>

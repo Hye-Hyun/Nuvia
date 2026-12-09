@@ -6,6 +6,30 @@
         header('Location: /Nuvia/pages/auth/login.php', true, 303);
         exit;
     }
+
+    require __DIR__ . '/../app/environment.php';
+    $zones = [];
+    $zoneId = null;
+    $reading = false;
+    $error = '';
+    $saved = $_SESSION['environment_saved'] ?? false;
+    unset($_SESSION['environment_saved']);
+
+    try {
+        require __DIR__ . '/../app/db.php';
+        $zones = environmentZones($pdo, $userId);
+        $requestedZone = filter_input(INPUT_GET, 'zone_id', FILTER_VALIDATE_INT);
+        $zoneId = is_int($requestedZone) && isset($zones[$requestedZone])
+            ? $requestedZone
+            : array_key_first($zones);
+
+        if ($zoneId !== null) {
+            $reading = latestEnvironmentReading($pdo, $userId, (int) $zoneId);
+        }
+    } catch (PDOException $exception) {
+        error_log($exception->getMessage());
+        $error = '환경값을 불러오지 못했어요.';
+    }
 ?>
 <!DOCTYPE html>
 <html lang="ko">
@@ -18,15 +42,38 @@
     <body>
         <?php require __DIR__ . '/../includes/navigation.php'; ?>
         <main class="workspace">
-            <h1>환경 관리</h1>
-            <div class="panel notice">연결된 센서가 없어요.</div>
+            <header class="page-heading">
+                <h1>환경 관리</h1>
+                <a class="button button-secondary" href="/Nuvia/pages/environment_sensor.php">센서 연결</a>
+            </header>
+            <?php if ($saved): ?>
+                <p role="status">환경값을 저장했어요.</p>
+            <?php endif; ?>
+            <?php if ($error !== ''): ?>
+                <p class="panel notice" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php elseif (!$reading): ?>
+                <p class="panel notice">이 구역에 입력된 환경값이 없어요.</p>
+            <?php endif; ?>
             <section class="environment">
-                <h2>농장 환경</h2>
+                <div class="page-heading environment-heading">
+                    <h2>농장 환경</h2>
+                    <?php if ($zones !== []): ?>
+                        <form class="trend-controls" method="get">
+                            <label for="environment-zone">구역</label>
+                            <select id="environment-zone" name="zone_id">
+                                <?php foreach ($zones as $id => $zoneName): ?>
+                                    <option value="<?= (int) $id ?>" <?= (int) $id === $zoneId ? 'selected' : '' ?>><?= htmlspecialchars($zoneName, ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button class="button-secondary" type="submit">보기</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
                 <dl class="environment-grid">
-                    <?php foreach (['내부 온도', '내부 상대습도', '토양 온도', '외부 일사량', '외부 풍속', '잔존 CO₂', '누적 일사량'] as $metric): ?>
+                    <?php foreach ($environmentFields as $name => [$label, $unit]): ?>
                         <div class="panel">
-                            <dt><?= $metric ?></dt>
-                            <dd aria-label="측정값 없음">—</dd>
+                            <dt><?= $label ?></dt>
+                            <dd<?= !$reading ? ' aria-label="측정값 없음"' : '' ?>><?= $reading ? rtrim(rtrim($reading[$name], '0'), '.') . ' ' . $unit : '—' ?></dd>
                         </div>
                     <?php endforeach; ?>
                 </dl>

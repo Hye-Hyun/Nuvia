@@ -49,61 +49,59 @@
     <body>
         <?php require __DIR__ . '/../../includes/navigation.php'; ?>
         <main class="workspace record-editor">
-            <div class="record-editor-content">
-                <?php if ($crop): ?>
-                    <a class="back-link" href="/Nuvia/pages/crops/detail.php?id=<?= $cropId ?>">← 작물 상세로 돌아가기</a>
+            <?php if ($crop): ?>
+                <a class="back-link" href="/Nuvia/pages/crops/detail.php?id=<?= $cropId ?>">← 작물 상세로 돌아가기</a>
+            <?php endif; ?>
+            <h1>기록 추가</h1>
+            <?php if ($error !== ''): ?>
+                <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php else: ?>
+                <p class="record-crop-name"><?= htmlspecialchars($crop['crop_name'], ENT_QUOTES, 'UTF-8') ?></p>
+                <?php if (isset($retry['message'])): ?>
+                    <p role="alert"><?= htmlspecialchars($retry['message'], ENT_QUOTES, 'UTF-8') ?></p>
                 <?php endif; ?>
-                <h1>기록 추가</h1>
-                <?php if ($error !== ''): ?>
-                    <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
-                <?php else: ?>
-                    <p class="record-crop-name"><?= htmlspecialchars($crop['crop_name'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <?php if (isset($retry['message'])): ?>
-                        <p role="alert"><?= htmlspecialchars($retry['message'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <?php endif; ?>
-                    <form class="panel editor" method="post" action="/Nuvia/actions/measurements/register.php">
-                        <input type="hidden" name="crop_id" value="<?= $cropId ?>">
-                        <input type="hidden" name="measurement_csrf" value="<?= htmlspecialchars($_SESSION['measurement_csrf'], ENT_QUOTES, 'UTF-8') ?>">
-                        <div class="editor-fields record-editor-fields">
-                            <label for="record-type">기록 유형
-                                <select id="record-type" name="record_type" required>
-                                    <option value=""></option>
-                                    <option value="measurement" <?= $showMeasurement ? 'selected' : '' ?>>환경 측정</option>
-                                    <option value="other" <?= ($values['record_type'] ?? '') === 'other' ? 'selected' : '' ?>>그 외</option>
-                                </select>
+                <form class="panel editor" method="post" action="/Nuvia/actions/measurements/register.php">
+                    <input type="hidden" name="crop_id" value="<?= $cropId ?>">
+                    <input type="hidden" name="measurement_csrf" value="<?= htmlspecialchars($_SESSION['measurement_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                    <div class="editor-fields record-editor-fields">
+                        <label for="record-type">기록 유형
+                            <select id="record-type" name="record_type" required>
+                                <option value=""></option>
+                                <option value="measurement" <?= $showMeasurement ? 'selected' : '' ?>>환경 측정</option>
+                                <option value="other" <?= ($values['record_type'] ?? '') === 'other' ? 'selected' : '' ?>>그 외</option>
+                            </select>
+                        </label>
+                        <label>기록명
+                            <input name="title" maxlength="100" value="<?= $value('title') ?>" required>
+                        </label>
+                        <label>기록 설명
+                            <input name="description" maxlength="1000" value="<?= $value('description') ?>">
+                        </label>
+                        <label>기록일
+                            <input type="date" name="recorded_on" min="1000-01-01" max="9999-12-31" value="<?= $value('recorded_on') ?>" required>
+                        </label>
+                        <fieldset id="record-measurement-fields" <?= $showMeasurement ? '' : 'hidden disabled' ?>>
+                            <legend>환경 측정값</legend>
+                            <label>온도 (°C)
+                                <input name="temperature" type="number" min="-999.99" max="999.99" step="0.01" value="<?= $value('temperature') ?>" required>
                             </label>
-                            <label>기록명
-                                <input name="title" maxlength="100" value="<?= $value('title') ?>" required>
+                            <label>상대습도 (%)
+                                <input name="humidity" type="number" min="0" max="100" step="0.01" value="<?= $value('humidity') ?>" required>
                             </label>
-                            <label>기록 설명
-                                <input name="description" maxlength="1000" value="<?= $value('description') ?>">
+                            <label>토양 수분 (%)
+                                <input name="soil_moisture" type="number" min="0" max="100" step="0.01" value="<?= $value('soil_moisture') ?>" required>
                             </label>
-                            <label>기록일
-                                <input type="date" name="recorded_on" min="1000-01-01" max="9999-12-31" value="<?= $value('recorded_on') ?>" required>
+                            <label>측정 시각
+                                <input name="measurement_time" type="time" value="<?= $value('measurement_time') ?>" required>
                             </label>
-                            <fieldset id="record-measurement-fields" <?= $showMeasurement ? '' : 'hidden disabled' ?>>
-                                <legend>환경 측정값</legend>
-                                <label>온도 (°C)
-                                    <input name="temperature" type="number" min="-999.99" max="999.99" step="0.01" value="<?= $value('temperature') ?>" required>
-                                </label>
-                                <label>상대습도 (%)
-                                    <input name="humidity" type="number" min="0" max="100" step="0.01" value="<?= $value('humidity') ?>" required>
-                                </label>
-                                <label>토양 수분 (%)
-                                    <input name="soil_moisture" type="number" min="0" max="100" step="0.01" value="<?= $value('soil_moisture') ?>" required>
-                                </label>
-                                <label>측정 시각
-                                    <input name="measurement_time" type="time" value="<?= $value('measurement_time') ?>" required>
-                                </label>
-                            </fieldset>
-                        </div>
-                        <div class="form-actions">
-                            <a class="button button-secondary" href="/Nuvia/pages/crops/detail.php?id=<?= $cropId ?>">취소</a>
-                            <button type="submit">추가하기</button>
-                        </div>
-                    </form>
-                <?php endif; ?>
-            </div>
+                        </fieldset>
+                    </div>
+                    <div class="form-actions">
+                        <a class="button button-secondary" href="/Nuvia/pages/crops/detail.php?id=<?= $cropId ?>">취소</a>
+                        <button type="submit">추가하기</button>
+                    </div>
+                </form>
+            <?php endif; ?>
         </main>
     </body>
 </html>

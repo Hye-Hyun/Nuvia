@@ -526,6 +526,12 @@ button:disabled { cursor: default; opacity: .55; }
     text-decoration: none;
 }
 .environment-record-actions a:hover { text-decoration: underline; }
+.environment-grid .environment-out-of-range dd { color: #a12727; }
+.environment-reading-status { display: block; margin-top: .375rem; font-size: .75rem; font-weight: 500; }
+.environment-threshold-field { min-width: 0; margin: 0; padding: .875rem; border: 1px solid var(--line); border-radius: .625rem; }
+.environment-threshold-field legend { color: var(--accent); font-size: .875rem; }
+.environment-threshold-bounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.environment-threshold-bounds label + label { margin-top: 0; }
 .sensor-back {
     min-height: 18px;
     padding-left: 21px;
@@ -560,7 +566,7 @@ button:disabled { cursor: default; opacity: .55; }
     .environment-grid, .guide-grid { grid-template-columns: 1fr; }
     .environment-grid { gap: 0; padding: .75rem 1.25rem; border-radius: .75rem; background: var(--surface); box-shadow: var(--card-shadow); }
     .environment-grid .panel { display: flex; justify-content: space-between; align-items: center; padding: .75rem 0; box-shadow: none; }
-    .environment-grid dd { margin: 0; font-size: 1rem; }
+    .environment-grid dd { margin: 0; font-size: 1rem; text-align: end; }
 }
 
 .crop-filters {

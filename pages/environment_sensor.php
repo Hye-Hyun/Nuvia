@@ -25,6 +25,10 @@
     $error = '';
     $fieldErrors = [];
     $canEnterReadings = !$recordExistingZone;
+    $seoul = new DateTimeZone('Asia/Seoul');
+    $now = new DateTimeImmutable('now', $seoul);
+    $recordedAtInput = $now->format('Y-m-d\TH:i');
+    $recordedAtUtc = null;
 
     try {
         if ($recordExistingZone) {
@@ -41,7 +45,19 @@
         }
 
         if ($isPost && $canEnterReadings) {
-            if (!$recordExistingZone) {
+            if ($recordExistingZone) {
+                $submittedDate = $_POST['recorded_at'] ?? null;
+                $recordedAtInput = is_string($submittedDate) ? substr($submittedDate, 0, 32) : '';
+                $recordedAt = preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\z/', $recordedAtInput)
+                    ? DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $recordedAtInput, $seoul)
+                    : false;
+                if ($recordedAt === false || $recordedAt->format('Y-m-d\TH:i') !== $recordedAtInput
+                    || $recordedAt > $now || $recordedAt->getTimestamp() < 1 || $recordedAt->getTimestamp() > 2147483647) {
+                    $fieldErrors['recorded_at'] = '현재 시각까지의 유효한 측정일시를 입력해 주세요.';
+                } else {
+                    $recordedAtUtc = $recordedAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+                }
+            } else {
                 $submittedZone = $_POST['zone_name'] ?? null;
                 $zoneName = is_string($submittedZone) ? mb_substr(trim($submittedZone), 0, 101, 'UTF-8') : '';
                 if ($zoneName === '' || mb_strlen($zoneName, 'UTF-8') > 100) {
@@ -63,17 +79,20 @@
                     $zone = $pdo->prepare('INSERT INTO zones (zone_name) VALUES (:zone_name)');
                     $zone->execute(['zone_name' => $zoneName]);
                     $zoneId = (int) $pdo->lastInsertId();
+                } else {
+                    $pdo->exec("SET time_zone = '+00:00'");
                 }
 
                 $statement = $pdo->prepare(
                     'INSERT INTO environment_readings
                         (member_id, zone_id, air_temperature, air_humidity, soil_temperature,
-                         solar_irradiance, wind_speed, co2, cumulative_solar)
+                         solar_irradiance, wind_speed, co2, cumulative_solar, recorded_at)
                      VALUES (:member_id, :zone_id, :air_temperature, :air_humidity, :soil_temperature,
-                             :solar_irradiance, :wind_speed, :co2, :cumulative_solar)'
+                             :solar_irradiance, :wind_speed, :co2, :cumulative_solar, COALESCE(:recorded_at, CURRENT_TIMESTAMP))'
                 );
                 $statement->execute($values + [
                     'member_id' => $userId, 'zone_id' => $zoneId,
+                    'recorded_at' => $recordedAtUtc,
                 ]);
                 if (!$recordExistingZone) {
                     $pdo->commit();
@@ -130,6 +149,16 @@
                                 <?php endif; ?>
                             <?php endif; ?>
                         </label>
+                        <?php if ($recordExistingZone): ?>
+                            <label for="recorded_at">측정일시 <span class="sensor-unit">(한국 시간)</span>
+                                <input id="recorded_at" name="recorded_at" type="datetime-local" required
+                                    max="<?= $now->format('Y-m-d\TH:i') ?>" value="<?= $escape($recordedAtInput) ?>"
+                                    <?= isset($fieldErrors['recorded_at']) ? 'aria-invalid="true" aria-describedby="recorded-at-error"' : '' ?>>
+                                <?php if (isset($fieldErrors['recorded_at'])): ?>
+                                    <span class="sensor-field-error" id="recorded-at-error"><?= $escape($fieldErrors['recorded_at']) ?></span>
+                                <?php endif; ?>
+                            </label>
+                        <?php endif; ?>
                         <?php foreach ($environmentFields as $name => [$label, $unit, $min, $max]): ?>
                             <label for="<?= $name ?>"><?= $label ?> <span class="sensor-unit">(<?= $unit ?>)</span>
                                 <input id="<?= $name ?>" name="<?= $name ?>" type="number" step="0.01"

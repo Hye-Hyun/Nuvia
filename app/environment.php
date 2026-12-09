@@ -15,10 +15,19 @@
                     wind_speed, co2, cumulative_solar
              FROM environment_readings
              WHERE member_id = :member_id AND zone_id = :zone_id
-             ORDER BY reading_id DESC LIMIT 1'
+             ORDER BY recorded_at DESC, reading_id DESC LIMIT 1'
         );
         $statement->execute(['member_id' => $userId, 'zone_id' => $zoneId]);
         return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    function environmentThresholds(PDO $pdo, int $userId, int $zoneId): array {
+        $statement = $pdo->prepare(
+            'SELECT metric, minimum, maximum FROM environment_thresholds
+             WHERE member_id = :member_id AND zone_id = :zone_id'
+        );
+        $statement->execute(['member_id' => $userId, 'zone_id' => $zoneId]);
+        return array_column($statement->fetchAll(PDO::FETCH_ASSOC), null, 'metric');
     }
 
     function environmentZones(PDO $pdo, int $userId): array {

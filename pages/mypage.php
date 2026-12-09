@@ -32,6 +32,8 @@
     }
 
     $_SESSION['logout_csrf'] ??= bin2hex(random_bytes(32));
+    $username = $user['username'];
+    $initial = mb_strtoupper(mb_substr($username, 0, 1, 'UTF-8'), 'UTF-8');
 ?>
 
 <!DOCTYPE html>
@@ -42,38 +44,43 @@
         <?php require __DIR__ . '/../includes/head.php'; ?>
         <title>Nuvia - 마이페이지</title>
     </head>
-    <body>
+    <body class="mypage-page">
         <?php require __DIR__ . '/../includes/navigation.php'; ?>
         <main class="workspace">
             <h1>마이 페이지</h1>
-            <div class="account-grid">
-                <section class="panel account-profile">
-                    <img src="/Nuvia/assets/figma/account-mypage1.svg" alt="">
-                    <h2><?= htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8') ?></h2>
-                    <p class="muted">농장 관리 계정</p>
-
-                    <form method="POST" action="/Nuvia/actions/accounts/logout.php">
-                        <input type="hidden" name="logout_csrf" value="<?= htmlspecialchars($_SESSION['logout_csrf'], ENT_QUOTES, 'UTF-8')?>">
-
-                        <button class="button-secondary" type="submit">로그아웃</button>
+            <div class="mypage-content">
+                <div class="mypage-profile-card">
+                    <section class="mypage-profile" aria-labelledby="mypage-username">
+                        <span class="mypage-initial" aria-hidden="true"><?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?></span>
+                        <h2 id="mypage-username"><?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?></h2>
+                        <p class="mypage-account-label muted">농장 관리 계정</p>
+                    </section>
+                    <form id="mypage-logout-form" class="mypage-logout" method="post" action="/Nuvia/actions/accounts/logout.php">
+                        <input type="hidden" name="logout_csrf" value="<?= htmlspecialchars($_SESSION['logout_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                        <button type="submit">로그아웃</button>
                     </form>
-                </section>
-                <nav class="account-links" aria-label="마이 페이지 메뉴">
+                </div>
+                <nav class="mypage-links" aria-label="마이 페이지 메뉴">
                     <a class="panel account-link" href="./account_update.php">
-                        <div>
+                        <div class="mypage-link-heading">
+                            <img src="/Nuvia/assets/figma/mypage-settings.svg" alt="">
                             <h2>회원 정보 수정</h2>
-                            <p>아이디 및 비밀번호 변경</p>
+                            <img class="mypage-chevron" src="/Nuvia/assets/figma/mypage-chevron.svg" alt="">
                         </div>
-                        <span class="account-link-arrow" aria-hidden="true">→</span>
+                        <p>아이디 및 비밀번호 변경</p>
                     </a>
                     <a class="panel account-link" href="./help.php">
-                        <div>
+                        <div class="mypage-link-heading">
+                            <img src="/Nuvia/assets/figma/mypage-help.svg" alt="">
                             <h2>도움말</h2>
-                            <p>누비아 사용 가이드</p>
+                            <img class="mypage-chevron" src="/Nuvia/assets/figma/mypage-chevron.svg" alt="">
                         </div>
-                        <span class="account-link-arrow" aria-hidden="true">→</span>
+                        <p>누비아 사용 가이드</p>
                     </a>
                 </nav>
+                <div class="mypage-logout mypage-mobile-logout">
+                    <button type="submit" form="mypage-logout-form">로그아웃</button>
+                </div>
             </div>
         </main>
     </body>

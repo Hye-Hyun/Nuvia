@@ -210,16 +210,118 @@ button:disabled { cursor: default; opacity: .55; }
 .completion-card p { margin: 1.5rem 0 0; color: var(--muted); font-size: .875rem; }
 .completion-card .form-actions { justify-content: center; }
 
-.account-grid { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr); gap: 1.5rem; }
-.account-grid .panel { margin: 0; padding: 2rem; }
-.account-profile h2 { margin-top: 1.5rem; color: var(--accent); font-size: 1.375rem; }
-.account-profile form { margin-top: 1.5rem; }
-.account-profile button { width: 100%; }
-.account-link { display: flex; align-items: center; justify-content: space-between; gap: 1rem; text-decoration: none; }
-.account-link:hover { background: #eaf3ef; }
-.account-link-arrow { font-size: 1.25rem; }
-.account-link h2 { margin-bottom: .5rem; }
-.account-link p { color: var(--muted); font-size: .875rem; }
+.mypage-page .workspace > h1 { margin-bottom: 2rem; }
+.mypage-page .sidebar-logout { display: none; }
+.mypage-content { max-width: 40rem; }
+.mypage-profile {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: 5.4375rem;
+    margin-bottom: 2.1875rem;
+    padding: .875rem 1.25rem .8125rem;
+    border-radius: .625rem;
+    background: #f8fbfb;
+    color: var(--accent);
+}
+.mypage-profile h2 { font-size: 1.125rem; overflow-wrap: anywhere; }
+.mypage-initial {
+    display: grid;
+    flex: 0 0 3.75rem;
+    height: 3.75rem;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: #f8fbf9;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+.mypage-links { display: grid; gap: 1.375rem; }
+.mypage-links .account-link {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+    min-height: 6.1875rem;
+    margin: 0;
+    padding: 1.125rem 1.1875rem 1.25rem 1.5625rem;
+    border-radius: .625rem;
+    box-shadow: 0 0 7.5px rgb(16 92 89 / 10%);
+    text-decoration: none;
+}
+.account-link:hover { background: #f8fbfb; }
+.mypage-link-heading {
+    position: relative;
+    display: grid;
+    grid-template-columns: 25px minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: .8125rem;
+}
+.mypage-link-heading::after {
+    position: absolute;
+    inset: auto 0 -.75rem;
+    height: 1px;
+    background: url("../figma/mypage-divider.svg") left center repeat-x;
+    content: "";
+}
+.mypage-link-heading h2 { margin: 0; font-weight: 600; }
+.account-link p { color: #717171; font-size: .6875rem; }
+.mypage-logout { justify-items: center; margin-top: .5rem; }
+.mypage-logout button {
+    justify-self: center;
+    border-color: transparent;
+    background: transparent;
+    color: #16734b;
+    font-size: 1rem;
+    font-weight: 500;
+}
+.mypage-mobile-logout, .mypage-account-label { display: none; }
+@media (max-width: 700px) {
+    .mypage-page .workspace > h1 { margin-bottom: 1.75rem; }
+    #mypage-logout-form { display: none; }
+    .mypage-mobile-logout { display: grid; }
+}
+@media (min-width: 701px) {
+    .mypage-content {
+        display: grid;
+        grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.12fr);
+        gap: 1.5rem;
+        max-width: none;
+    }
+    .mypage-profile-card {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: clamp(1.25rem, 3vw, 2rem);
+        border-radius: .75rem;
+        background: var(--surface);
+    }
+    .mypage-profile {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+    }
+    .mypage-initial { flex: none; width: 2.5rem; height: 2.5rem; font-size: 1.125rem; }
+    .mypage-profile h2 { font-size: 1.375rem; }
+    .mypage-account-label { display: block; }
+    .mypage-logout { margin-top: 0; }
+    .mypage-logout button {
+        justify-self: stretch;
+        border-color: var(--line);
+        background: var(--surface);
+        color: var(--accent);
+        font-size: .875rem;
+        font-weight: 600;
+    }
+    .mypage-links { grid-template-rows: repeat(2, 1fr); gap: 1.25rem; }
+    .mypage-links .account-link {
+        align-content: center;
+        min-height: 9.375rem;
+    }
+}
 .account-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 2rem; }
 .account-fields label:last-child { grid-column: 2; }
 
@@ -359,7 +461,7 @@ button:disabled { cursor: default; opacity: .55; }
     .completion-card p { margin-top: .4rem; font-size: .75rem; }
     .completion-card .form-actions { margin-top: 3rem; gap: clamp(.75rem, 6vw, 1.875rem); }
     .completion-card .form-actions > * { flex: 1; min-width: 0; padding-inline: .4rem; min-height: 3.125rem; }
-    .account-grid, .account-fields { grid-template-columns: minmax(0, 1fr); }
+    .account-fields { grid-template-columns: minmax(0, 1fr); }
     .account-fields label:last-child { grid-column: auto; }
     .account-fields { padding: 1.25rem; border-radius: .75rem; background: white; box-shadow: var(--card-shadow); }
 
@@ -382,7 +484,6 @@ button:disabled { cursor: default; opacity: .55; }
     .auth-card a { margin-top: .65rem; color: var(--muted); font-size: .75rem; }
 }
 
-.account-links { display: grid; grid-template-rows: repeat(2, 1fr); gap: 1.25rem; }
 .notice { background: #eaf3ef; color: var(--accent); }
 .notice h2 { margin-bottom: .5rem; }
 .environment, .guide-faq { margin-top: 1.5rem; }

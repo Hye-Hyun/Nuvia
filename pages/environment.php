@@ -14,10 +14,14 @@
     $error = '';
     $loadError = '';
     $measurements = [];
+    $thresholds = [];
+    $thresholdError = '';
     $today = new DateTimeImmutable('today', new DateTimeZone('Asia/Seoul'));
     $periodStart = $today->modify('-6 days');
     $saved = $_SESSION['environment_saved'] ?? false;
+    $thresholdsSaved = $_SESSION['environment_threshold_saved'] ?? false;
     unset($_SESSION['environment_saved']);
+    unset($_SESSION['environment_threshold_saved']);
 
     try {
         require __DIR__ . '/../app/db.php';
@@ -36,6 +40,12 @@
     }
 
     if ($error === '' && $zoneId !== null) {
+        try {
+            $thresholds = environmentThresholds($pdo, $userId, (int) $zoneId);
+        } catch (PDOException $exception) {
+            error_log($exception->getMessage());
+            $thresholdError = '구역의 정상 범위를 불러오지 못했어요.';
+        }
         try {
             $measurements = environmentDailyAverages($pdo, $userId, (int) $zoneId, $periodStart, $today);
         } catch (PDOException $exception) {
@@ -65,6 +75,9 @@
             <?php if ($saved): ?>
                 <p role="status">환경값을 저장했어요.</p>
             <?php endif; ?>
+            <?php if ($thresholdsSaved): ?>
+                <p role="status">구역의 정상 범위를 저장했어요.</p>
+            <?php endif; ?>
             <?php if ($error !== ''): ?>
                 <p class="panel notice" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
             <?php elseif (!$reading): ?>
@@ -85,17 +98,37 @@
                         </form>
                     <?php endif; ?>
                 </div>
+                <?php if ($thresholdError !== ''): ?>
+                    <p role="alert"><?= $thresholdError ?></p>
+                <?php endif; ?>
                 <dl class="environment-grid">
                     <?php foreach ($environmentFields as $name => [$label, $unit]): ?>
-                        <div class="panel">
+                        <?php
+                            $value = $reading[$name] ?? null;
+                            $minimum = $thresholds[$name]['minimum'] ?? null;
+                            $maximum = $thresholds[$name]['maximum'] ?? null;
+                            $status = '';
+                            if ($value !== null && $minimum !== null && (float) $value < (float) $minimum) {
+                                $status = '최소 기준 미만 (' . (float) $minimum . ' ' . $unit . ')';
+                            } elseif ($value !== null && $maximum !== null && (float) $value > (float) $maximum) {
+                                $status = '최대 기준 초과 (' . (float) $maximum . ' ' . $unit . ')';
+                            }
+                        ?>
+                        <div class="panel<?= $status !== '' ? ' environment-out-of-range' : '' ?>">
                             <dt><?= $label ?></dt>
-                            <dd<?= !$reading ? ' aria-label="측정값 없음"' : '' ?>><?= $reading ? rtrim(rtrim($reading[$name], '0'), '.') . ' ' . $unit : '—' ?></dd>
+                            <dd<?= $value === null ? ' aria-label="측정값 없음"' : '' ?>>
+                                <?= $value === null ? '—' : (float) $value . ' ' . $unit ?>
+                                <?php if ($status !== ''): ?>
+                                    <span class="environment-reading-status"><?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?></span>
+                                <?php endif; ?>
+                            </dd>
                         </div>
                     <?php endforeach; ?>
                 </dl>
                 <?php if ($zoneId !== null && $error === ''): ?>
                     <div class="environment-record-actions">
                         <a href="/Nuvia/pages/environment_sensor.php?zone_id=<?= (int) $zoneId ?>">환경 기록 추가</a>
+                        <a href="/Nuvia/pages/environment_thresholds.php?zone_id=<?= (int) $zoneId ?>">정상 범위 설정</a>
                     </div>
                 <?php endif; ?>
             </section>

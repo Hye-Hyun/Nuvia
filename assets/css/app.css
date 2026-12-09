@@ -204,6 +204,66 @@ button:disabled { cursor: default; opacity: .55; }
 }
 .record-values { display: flex; flex-wrap: wrap; gap: .25rem .75rem; color: var(--muted); }
 
+.crop-delete-control {
+    display: grid;
+    margin-top: .5rem;
+}
+
+.crop-delete-button {
+    justify-self: center;
+    padding-inline: .75rem;
+    border: 0;
+    background: transparent;
+    color: #c62828;
+}
+
+.crop-delete-button:hover,
+.crop-delete-button:focus-visible {
+    text-decoration: underline;
+}
+
+.crop-delete-dialog {
+    width: min(34rem, calc(100% - 2rem));
+    padding: clamp(1.5rem, 6vw, 3rem);
+    border: 0;
+    border-radius: 1.5rem;
+    background: #e0e8e4;
+    color: #20332d;
+    box-shadow: 0 8px 32px rgb(16 92 89 / 18%);
+    text-align: center;
+}
+
+.crop-delete-dialog::backdrop {
+    background: rgb(32 51 45 / 22%);
+}
+
+.crop-detail .crop-delete-dialog h2 {
+    margin-bottom: .25rem;
+    color: inherit;
+    font-size: clamp(1.25rem, 4vw, 1.625rem);
+}
+
+.crop-delete-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.75rem, 5vw, 2rem);
+    margin-top: 1.5rem;
+}
+
+.crop-delete-form button {
+    justify-self: stretch;
+    border-radius: .875rem;
+    font-weight: 600;
+}
+
+.crop-delete-form .button-secondary {
+    border-color: var(--accent);
+}
+
+.crop-delete-confirm {
+    border-color: #a64b00;
+    background: #a64b00;
+}
+
 @media (min-width: 701px) {
     .crop-records { padding: 1.5rem; border-radius: .75rem; background: var(--surface); }
     .crop-records-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }

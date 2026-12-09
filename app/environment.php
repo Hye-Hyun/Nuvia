@@ -32,3 +32,49 @@
         $statement->execute(['crop_member' => $userId, 'reading_member' => $userId]);
         return $statement->fetchAll(PDO::FETCH_KEY_PAIR);
     }
+
+    function environmentDailyAverages(PDO $pdo, int $userId, int $zoneId, DateTimeImmutable $periodStart, DateTimeImmutable $today): array {
+        $range = [
+            'user_id' => $userId,
+            'zone_id' => $zoneId,
+            'period_start' => $periodStart->format('Y-m-d H:i:s'),
+            'period_end' => $today->modify('+1 day')->format('Y-m-d H:i:s'),
+        ];
+
+        // TIMESTAMP dates must use the same timezone as the visible chart dates.
+        $pdo->exec("SET time_zone = '+09:00'");
+        $statement = $pdo->prepare(
+            'SELECT DATE(recorded_at) AS measured_on,
+                    AVG(air_temperature) AS air_temperature, AVG(air_humidity) AS air_humidity,
+                    AVG(soil_temperature) AS soil_temperature, AVG(solar_irradiance) AS solar_irradiance,
+                    AVG(wind_speed) AS wind_speed, AVG(co2) AS co2, AVG(cumulative_solar) AS cumulative_solar
+             FROM environment_readings
+             WHERE member_id = :user_id AND zone_id = :zone_id
+               AND recorded_at >= :period_start AND recorded_at < :period_end
+             GROUP BY DATE(recorded_at)'
+        );
+        $statement->execute($range);
+        $days = array_column($statement->fetchAll(PDO::FETCH_ASSOC), null, 'measured_on');
+
+        $statement = $pdo->prepare(
+            'SELECT DATE(m.measured_at) AS measured_on,
+                    AVG(m.temperature) AS temperature,
+                    AVG(m.humidity) AS humidity,
+                    AVG(m.soil_moisture) AS soil_moisture
+             FROM measurements m
+             JOIN crops c ON c.crop_id = m.crop_id
+             WHERE c.member_id = :user_id
+               AND c.zone_id = :zone_id
+               AND m.measured_at >= :period_start
+               AND m.measured_at < :period_end
+             GROUP BY DATE(m.measured_at)
+             ORDER BY measured_on ASC'
+        );
+        $statement->execute($range);
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $day) {
+            $date = $day['measured_on'];
+            $days[$date] = ($days[$date] ?? []) + $day;
+        }
+        ksort($days);
+        return array_values($days);
+    }

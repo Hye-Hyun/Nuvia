@@ -12,6 +12,10 @@
     $zoneId = null;
     $reading = false;
     $error = '';
+    $loadError = '';
+    $measurements = [];
+    $today = new DateTimeImmutable('today', new DateTimeZone('Asia/Seoul'));
+    $periodStart = $today->modify('-6 days');
     $saved = $_SESSION['environment_saved'] ?? false;
     unset($_SESSION['environment_saved']);
 
@@ -30,6 +34,17 @@
         error_log($exception->getMessage());
         $error = '환경값을 불러오지 못했어요.';
     }
+
+    if ($error === '' && $zoneId !== null) {
+        try {
+            $measurements = environmentDailyAverages($pdo, $userId, (int) $zoneId, $periodStart, $today);
+        } catch (PDOException $exception) {
+            error_log($exception->getMessage());
+            $loadError = '환경 변화 기록을 불러오지 못했어요.';
+        }
+    } elseif ($error !== '') {
+        $loadError = $error;
+    }
 ?>
 <!DOCTYPE html>
 <html lang="ko">
@@ -38,6 +53,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Nuvia - 환경 관리</title>
         <?php require __DIR__ . '/../includes/head.php'; ?>
+        <?php require __DIR__ . '/../includes/environment_trend_scripts.php'; ?>
     </head>
     <body>
         <?php require __DIR__ . '/../includes/navigation.php'; ?>
@@ -77,7 +93,17 @@
                         </div>
                     <?php endforeach; ?>
                 </dl>
+                <?php if ($zoneId !== null && $error === ''): ?>
+                    <div class="environment-record-actions">
+                        <a href="/Nuvia/pages/environment_sensor.php?zone_id=<?= (int) $zoneId ?>">환경 기록 추가</a>
+                    </div>
+                <?php endif; ?>
             </section>
+            <?php
+                $selectedZone = $zoneId;
+                $showTrendZonePicker = false;
+                require __DIR__ . '/../includes/environment_trend.php';
+            ?>
         </main>
     </body>
 </html>

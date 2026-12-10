@@ -70,7 +70,7 @@
     } catch (PDOException $exception) {
         error_log($exception->getMessage());
         http_response_code(500);
-        exit('작물과 환경 기록을 내보내지 못했어요. 다시 시도해 주세요.');
+        exit('작물과 환경 기록을 내보내지 못했습니다. 다시 시도해 주세요.');
     }
 
     header('Content-Type: text/csv; charset=UTF-8');

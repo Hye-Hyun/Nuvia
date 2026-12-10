@@ -132,7 +132,7 @@
                 $ownedCrop->execute(['crop_id' => $editId, 'member_id' => $userId]);
                 if ($ownedCrop->fetchColumn() === false) {
                     http_response_code(404);
-                    exit('작물을 찾을 수 없어요.');
+                    exit('작물을 찾을 수 없습니다.');
                 }
             }
 

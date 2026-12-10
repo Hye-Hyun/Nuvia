@@ -62,7 +62,7 @@
         ]); //users table에 데이터 저장
     } catch (PDOException $exception){
         if ((int) ($exception->errorInfo[1] ?? 0) === 1062){
-            registrationError('이미 사용 중인 아이디예요.');
+            registrationError('이미 사용 중인 아이디입니다.');
         }//에러코드 1062 
 
         error_log($exception -> getMessage());

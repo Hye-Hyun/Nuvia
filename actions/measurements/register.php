@@ -128,7 +128,7 @@
                 $pdo->rollBack();
             }
             http_response_code(404);
-            exit('작물을 찾을 수 없어요.');
+            exit('작물을 찾을 수 없습니다.');
         }
         if ($isCropRecord) {
             $pdo->commit();
@@ -139,9 +139,9 @@
         }
         error_log($exception->getMessage());
         if ($isCropRecord) {
-            $retryRecord('기록을 저장하지 못했어요. 다시 시도해 주세요.');
+            $retryRecord('기록을 저장하지 못했습니다. 다시 시도해 주세요.');
         }
-        redirectToCrop($cropId, '측정 기록을 저장하지 못했어요. 다시 시도해 주세요.');
+        redirectToCrop($cropId, '측정 기록을 저장하지 못했습니다. 다시 시도해 주세요.');
     }
 
-    redirectToCrop($cropId, $isCropRecord ? '기록을 저장했어요.' : '측정 기록을 저장했어요.');
+    redirectToCrop($cropId, $isCropRecord ? '기록을 저장했습니다.' : '측정 기록을 저장했습니다.');
